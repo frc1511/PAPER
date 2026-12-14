@@ -98,18 +98,24 @@ export function resolveToken(value: string, context: ASTContext): Value {
   );
   if (possibleVariables.length === 0) {
     throw SyntaxError(
-      `This value is for a variable that does not exist under the object "${possibleObjects}": "${value}"`,
+      `This value is for a variable that does not exist under the object "${possibleObjects[0].name}": "${value}"`,
     );
   } else if (possibleVariables.length > 1) {
     throw SyntaxError(
-      `This value can match multiple variables under the object "${possibleObjects}": "${value}"`,
+      `This value can match multiple variables under the object "${possibleObjects[0].name}": "${value}"`,
     );
   }
 
+  let tokenType = "literal";
+  if (maintainTokenTypes.includes(possibleObjects[0].name)) {
+    tokenType = possibleObjects[0].name;
+  }
+  if (possibleVariables[0].declaredType) {
+    tokenType = possibleVariables[0].declaredType;
+  }
+
   return {
-    type: maintainTokenTypes.includes(possibleObjects[0].name)
-      ? possibleObjects[0].name
-      : "literal",
+    type: tokenType,
     isArray: false,
     value: possibleVariables[0].value,
   };

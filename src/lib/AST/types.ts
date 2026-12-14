@@ -20,7 +20,7 @@ export type FilterSpec =
   | { type: "group"; logic: "and" | "or"; children: FilterSpec[] };
 
 export type Value = {
-  type: "literal" | keyof ComparisonItem;
+  type: "literal" | keyof ComparisonItem | string;
 } & (
   | {
       isArray: false;
@@ -38,11 +38,12 @@ export type ResolvedFilterSpec =
 
 export type ASTContextVariable = {
   name: string;
+  declaredType?: string;
   value: string | number | null;
 };
 
 export type ASTContextObject = {
-  name: keyof UnresolvedTask;
+  name: string;
   options: ASTContextVariable[];
 };
 

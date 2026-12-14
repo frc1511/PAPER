@@ -14,6 +14,9 @@ import LiveFeed from "./LiveFeed";
 import type { LiveFeed as LiveFeedType } from "./liveFeedSettings/liveFeedConfig";
 import "./LiveFeedGrid.css";
 import { useMemo } from "react";
+import { ASTFilterSolvesTrue } from "../lib/AST/AST";
+import { condition } from "../lib/AST/filterSpecBuilder";
+import PAPERContext from "../lib/AST/PAPERcontext";
 
 const visualFeeds: VisualFeed[] = USD.machines.map((machine, i) => {
   return {
@@ -22,7 +25,14 @@ const visualFeeds: VisualFeed[] = USD.machines.map((machine, i) => {
     hookFeed: true,
     hookFeedId: "allParts",
     hookCondition: (task) => {
-      return task.raw.machine === machine;
+      return ASTFilterSolvesTrue(
+        condition(
+          "task.machine",
+          "eq",
+          `machine.${USD.machineMapping[machine].replaceAll(" ", "_")}`,
+        ),
+        PAPERContext(task),
+      );
     },
     position: { x: (i * 6) % 12, y: 0, w: 6, h: 2, static: false },
   };

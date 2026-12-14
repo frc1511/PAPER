@@ -17,26 +17,28 @@ type ContextType = {
   };
 };
 
-const storedUSDRaw = localStorage.getItem("USDConfig");
-const storedUSDVersionRaw = localStorage.getItem("USDConfigVersion");
-
 let USDUsingStored = false;
 let StoredData: ContextType | null = null;
 
-if (storedUSDRaw && storedUSDVersionRaw) {
-  const storedVersion = parseInt(storedUSDVersionRaw, 10);
-  const bakedVersion = parseInt(__BUILD_TIME__, 10);
+if (typeof localStorage !== "undefined") {
+  const storedUSDRaw = localStorage.getItem("USDConfig");
+  const storedUSDVersionRaw = localStorage.getItem("USDConfigVersion");
 
-  if (storedVersion < bakedVersion) {
-    localStorage.removeItem("USDConfig");
-    localStorage.removeItem("USDConfigVersion");
-  } else {
-    try {
-      StoredData = JSON.parse(storedUSDRaw);
-      USDUsingStored = true;
-    } catch {
+  if (storedUSDRaw && storedUSDVersionRaw) {
+    const storedVersion = parseInt(storedUSDVersionRaw, 10);
+    const bakedVersion = parseInt(__BUILD_TIME__, 10);
+
+    if (storedVersion < bakedVersion) {
       localStorage.removeItem("USDConfig");
       localStorage.removeItem("USDConfigVersion");
+    } else {
+      try {
+        StoredData = JSON.parse(storedUSDRaw);
+        USDUsingStored = true;
+      } catch {
+        localStorage.removeItem("USDConfig");
+        localStorage.removeItem("USDConfigVersion");
+      }
     }
   }
 }

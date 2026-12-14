@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { condition } from "../filterSpecBuilder";
 import parseTokens from "../parseTokens";
-import type { ASTContext, FilterSpec, Op, ResolvedFilterSpec } from "../types";
+import type { ASTContext, FilterSpec, ResolvedFilterSpec } from "../types";
 
 const noContext: ASTContext = {
   vars: [],
   objects: [],
 };
-
-function condition(lhs: string, op: Op, rhs: string): FilterSpec {
-  return { type: "condition", lhs, op, rhs };
-}
 
 const basicSpec = condition("123.997", "eq", "-1.02");
 

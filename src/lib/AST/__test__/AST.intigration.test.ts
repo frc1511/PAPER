@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASTFilterSolvesTrue } from "../AST";
-import type { ASTContext, FilterSpec, Op } from "../types";
+import { condition } from "../filterSpecBuilder";
+import type { ASTContext, FilterSpec } from "../types";
 
 const baseContext: ASTContext = {
   vars: [
@@ -11,10 +12,6 @@ const baseContext: ASTContext = {
   ],
   objects: [],
 };
-
-function condition(lhs: string, op: Op, rhs: string): FilterSpec {
-  return { type: "condition", lhs, op, rhs };
-}
 
 describe("ASTFilterSolvesTrue - basic comparisons", () => {
   it("solves equality (eq) when values match", () => {
@@ -149,7 +146,7 @@ describe("ASTFilterSolvesTrue - type checking", () => {
       objects: [
         {
           name: "status",
-          options: [{ name: "level", value: 0 }],
+          options: [{ name: "level", declaredType: "status", value: 0 }],
         },
       ],
     };
@@ -158,6 +155,28 @@ describe("ASTFilterSolvesTrue - type checking", () => {
     expect(
       ASTFilterSolvesTrue(condition("status.level", "eq", "0"), context),
     ).toBe(false);
+  });
+
+  it("returns true when the lhs and rhs resolve to the same type", () => {
+    const context: ASTContext = {
+      vars: [],
+      objects: [
+        {
+          name: "task",
+          options: [{ name: "status", declaredType: "status", value: 0 }],
+        },
+        {
+          name: "status",
+          options: [{ name: "inProgress", value: 0 }],
+        },
+      ],
+    };
+    expect(
+      ASTFilterSolvesTrue(
+        condition("task.status", "eq", "status.inProgress"),
+        context,
+      ),
+    ).toBe(true);
   });
 });
 
