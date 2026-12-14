@@ -13,6 +13,14 @@ const baseContext: ASTContext = {
   objects: [],
 };
 
+describe("FilterSpecBuilder - functions as intended", () => {
+  it("basic condition works", () => {
+    expect(condition("age", "eq", "25")).toStrictEqual(
+      { type: "condition", lhs: "age", op: "eq", rhs: "25" }
+    );
+  });
+})
+
 describe("ASTFilterSolvesTrue - basic comparisons", () => {
   it("solves equality (eq) when values match", () => {
     expect(ASTFilterSolvesTrue(condition("age", "eq", "25"), baseContext)).toBe(
@@ -60,6 +68,13 @@ describe("ASTFilterSolvesTrue - basic comparisons", () => {
     expect(
       ASTFilterSolvesTrue(condition("age", "eq", "age"), baseContext),
     ).toBe(true);
+  });
+
+  it("returns false for unknown operator", () => {
+    expect(
+      //@ts-expect-error
+      ASTFilterSolvesTrue(condition("age", "unknown", "age"), baseContext),
+    ).toBe(false);
   });
 });
 

@@ -46,14 +46,7 @@ export function resolveToken(value: string, context: ASTContext): Value {
 
   // Test if the token is a object
   const brokenValue = value.split(".");
-  if (brokenValue.length === 0) {
-    // No Value
-    return {
-      type: "literal",
-      isArray: false,
-      value: "",
-    };
-  } else if (brokenValue.length > 2) {
+  if (brokenValue.length > 2) {
     // More than 1 dot (we don't support nested objects)
     throw SyntaxError(`Value is not allowed, too many dots: "${value}"`);
   } else if (brokenValue.length === 1) {

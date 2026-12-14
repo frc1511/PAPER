@@ -14,7 +14,7 @@ vi.mock(import("../../../../USD.cfg.ts"), () => ({
       1: "Subteam With Space",
     },
     subteamPrefixes: ["GP", "EG", "DB", "DC"],
-    machines: [0, 1],
+    machines: [0, 1, 2],
     machineMapping: {
       0: "MachineName",
       1: "MachineName With Space",
@@ -50,6 +50,15 @@ describe("PAPERContext - USD Mappings", () => {
         PAPERctx,
       ),
     ).toBe(true);
+  });
+
+  it("solves undefined machine mapping", () => {
+    expect(
+      ASTFilterSolvesTrue(
+        condition("task.machine", "eq", "machine.undef2"),
+        PAPERctx,
+      ),
+    ).toBe(false);
   });
 
   it("solves machine equal with escaped name", () => {

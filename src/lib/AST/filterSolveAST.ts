@@ -4,10 +4,6 @@ export default function filterSolveAST(
   resolvedFilterSpec: ResolvedFilterSpec,
   depth: number = 0,
 ): boolean {
-  if (depth > 100) {
-    throw RangeError("FilterSpec depth is > 100, this is over the limit");
-  }
-
   if (resolvedFilterSpec.type === "group") {
     const recurse = (filterSpec: ResolvedFilterSpec) =>
       filterSolveAST(filterSpec, depth + 1);

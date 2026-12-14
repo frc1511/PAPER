@@ -58,7 +58,7 @@ export default function PAPERContext(task: Task): ASTContext {
         options: USD.machines.map((machine, index) => {
           return {
             name:
-              USD.machineMapping[machine].replaceAll(" ", "_") ??
+              USD.machineMapping[machine]?.replaceAll(" ", "_") ??
               `undef${index}`,
             value: machine,
           };

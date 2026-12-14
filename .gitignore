@@ -28,6 +28,7 @@ dist-ssr
 # Vitest reports and artifacts
 .vitest/
 
+/coverage
 *.json
 !biome.json
 *.enc
