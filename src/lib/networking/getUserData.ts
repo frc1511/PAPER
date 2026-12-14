@@ -18,7 +18,9 @@ export async function getUserData(
   userId: string,
   forceRefresh: boolean = false,
 ): Promise<UserDataWithCacheStatus | undefined> {
-  const userDocQuery = doc(db!, `/users/${userId}`);
+  if (!db) throw ReferenceError("Firebase DB is undefined");
+
+  const userDocQuery = doc(db, `/users/${userId}`);
   let cachePersistenceAccessible = true; // We care because the live panel page doesn't work if cache is missed / it uses too many resources to not cache the data
   if (!forceRefresh) {
     try {
@@ -28,7 +30,7 @@ export async function getUserData(
           ...(userData.data() as UserData),
           cachePersistenceAccessible: true,
         };
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (
         (e as FirestoreError).code === "failed-precondition" ||
         (e as FirestoreError).code === "unavailable"

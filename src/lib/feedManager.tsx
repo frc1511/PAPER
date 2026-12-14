@@ -1,6 +1,7 @@
+import { query, where } from "firebase/firestore";
 import { produce } from "immer";
 import { createContext, type ReactNode, useCallback, useState } from "react";
-import GetFullFeed from "./networking/getFullFeed";
+import GetCachedFeed from "./networking/getFullFeed";
 import subscribe from "./networking/subscribe";
 import type { Feed, VisualFeed } from "./networking/types";
 
@@ -15,7 +16,6 @@ type ContextType = {
 const emptyFeed: Feed = {
   name: "INVALID",
   data: [],
-  latestUpdate: new Date(),
   available: false,
   isAcquiring: false,
   unsubscribe: () => {},
@@ -63,7 +63,6 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
       const feedProto: Feed = {
         name: visual.name,
         data: [],
-        latestUpdate: new Date(),
         available: false,
         isAcquiring: false,
         unsubscribe: () => {},
@@ -121,10 +120,11 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
         isDependent: false,
         hooks: [],
         unsubscribe: () => {},
+        docsFromCache: 0,
       } as Feed);
     }
 
-    const data = (await GetFullFeed(visual.collectionRef)).filter((v) => !!v);
+    const data = (await GetCachedFeed(visual.collectionRef)).filter((v) => !!v);
 
     setFeeds_(
       produce((draft) => {
@@ -158,16 +158,38 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
 
           feedCopy.hooks.forEach((hookId) => {
             if (!draft[hookId].isDependent) return;
-            draft[hookId].data = data.filter(draft[hookId].hookCondition);
+            draft[hookId].data = draft[feedId].data.filter(
+              draft[hookId].hookCondition,
+            );
             draft[hookId].available = true;
             draft[hookId].isAcquiring = false;
           });
+
+          return;
         }
+
+        const sortedUpdateTimes = data
+          .map((value) => value.raw.lastUpdated)
+          .sort();
+        if (!draft[feedId].isDependent) {
+          draft[feedId].docsFromCache = sortedUpdateTimes.length;
+        }
+
         draft[feedId].unsubscribe = subscribe(
-          visual.collectionRef!,
+          query(
+            visual.collectionRef,
+            where(
+              "lastUpdated",
+              ">",
+              sortedUpdateTimes.length === 0
+                ? 0
+                : sortedUpdateTimes[sortedUpdateTimes.length - 1],
+            ),
+          ),
           (newTask, del) => {
             setFeeds_(
               produce((draft) => {
+                console.log("Ingested doc");
                 function dealWithTask(draftFeedId: string) {
                   const index = draft[draftFeedId].data.findIndex(
                     (task) => task.id === newTask.id,

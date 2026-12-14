@@ -43,7 +43,9 @@ export default function LiveFeedSettingsGeneral({
             }
           />
           <LiveFeedSettingsFormSwitch
-            title={"Use subscription queries instead of filters for feeds (AST Interpreter)"}
+            title={
+              "Use subscription queries instead of filters for feeds (AST Interpreter)"
+            }
             currentValue={false}
             disabled
             onCheckedChange={(_) => {}}

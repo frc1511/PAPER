@@ -205,7 +205,7 @@ export default function TabletBrowse() {
         }}
       >
         {selectedTask && (
-          <TabletTaskData task={selectedTask!} isConfirm={false} />
+          <TabletTaskData task={selectedTask} isConfirm={false} />
         )}
       </TabletModal>
     </div>

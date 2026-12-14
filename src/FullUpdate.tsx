@@ -99,7 +99,7 @@ export default function TaskAdder() {
       return;
     }
 
-    const data: TaskData = {
+    const data: Omit<TaskData, "lastUpdated"> = {
       status: form.status,
       name: form.name.trim(),
       subteam: form.subteam,
@@ -121,7 +121,7 @@ export default function TaskAdder() {
         await fullUpdateTask(data);
         setForm(initialForm);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if ((e as FirestoreError).code === "not-found") {
         setErr("That part number does not exist");
         setEligibleForAdd(true);

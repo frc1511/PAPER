@@ -40,6 +40,7 @@ const updateSW = registerSW({
   },
 });
 
+// biome-ignore lint/style/noNonNullAssertion: index.html defines root, it will always be found
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {isValidated ? (

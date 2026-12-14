@@ -38,6 +38,7 @@ const PAPERctx = PAPERContext(
     owner: 0,
     machine: 0,
     id: "",
+    lastUpdated: new Date(),
   }),
 );
 

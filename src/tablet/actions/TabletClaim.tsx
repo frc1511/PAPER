@@ -29,7 +29,7 @@ export default function TabletClaim() {
         owner: tabletContext.SID,
         status: startingNow ? TaskStatus.InProgress : task.raw.status,
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       if ((e as FirestoreError).code === "not-found") {
         setProblems(
           "That part number does not exist for the selected manufacturer",

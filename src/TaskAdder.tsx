@@ -93,7 +93,7 @@ export default function TaskAdder() {
       return;
     }
 
-    const data: TaskData = {
+    const data: Omit<TaskData, "lastUpdated"> = {
       status: form.status,
       name: form.name.trim(),
       subteam: form.subteam,

@@ -46,10 +46,10 @@ function matchesKeys(
 }
 
 export function validateUSDJSON(text: string): string | undefined {
-  let json: { [e: string]: any } | null = null;
+  let json: { [e: string]: unknown } | null = null;
   try {
     json = JSON.parse(text);
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof SyntaxError) {
       return `Bad JSON! ${e.message}`;
     }

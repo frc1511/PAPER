@@ -19,6 +19,7 @@ export function convertFromDoc(doc: DocumentData, id: string): UnresolvedTask {
     due: doc.due.toDate() as Date,
     machine: doc.machine as number,
     id: id,
+    lastUpdated: doc.lastUpdated.toDate() as Date,
     owner: (doc.owner as number) ?? -1,
   };
 }

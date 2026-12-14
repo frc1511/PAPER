@@ -45,7 +45,7 @@ export default function USD_Encrypter({ text }: { text: string }) {
             const json = JSON.parse(text);
             const msg = new TextEncoder().encode(btoa(JSON.stringify(json)));
             json.signature = btoa(
-              String.fromCharCode(...ed.sign(msg, privateKey!)),
+              String.fromCharCode(...ed.sign(msg, privateKey)),
             );
 
             const file = new Blob([btoa(JSON.stringify(json))], {

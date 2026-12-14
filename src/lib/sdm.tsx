@@ -1,3 +1,4 @@
+import { Separator } from "@base-ui/react";
 import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
 import { fingerprint } from "../auth/Fingerprinting";
@@ -64,7 +65,8 @@ function SDM_() {
       <br />
       FINGERPRINT: {fingerprint}
       <br />
-      --- AUTH ---
+      <Separator orientation="vertical" className="mt-2 h-px bg-gray-800" />
+      <span className="font-bold text-lg">AUTH</span>
       <br />
       CLAIMS VALID: {auth.claims ? "True" : "False"}
       <br />| VERFIED: {auth.claims?.verified ? "True" : "False"}
@@ -73,7 +75,8 @@ function SDM_() {
       <br />
       DEVICE ALLOW: {auth.isAllowedThisDevice ? "True" : "False"}
       <br />
-      --- USD ---
+      <Separator orientation="vertical" className="mt-2 h-px bg-gray-800" />
+      <span className="font-bold text-lg">USD</span>
       <br />
       USD MODIFED (STORED) CONFIG: {USDUsingStoredConfig ? "True" : "False"}
       <br />
@@ -111,16 +114,20 @@ function SDM_() {
           <br />
         </>
       ))}
-      --- FEEDS ---
+      <Separator orientation="vertical" className="mt-2 h-px bg-gray-800" />
+      <span className="font-bold text-lg">FEEDS</span>
       <br />
       FEEDS: {Object.keys(feedManager.feeds).length}
       <br />
       {Object.entries(feedManager.feeds).map(([feedId, feed], index) => (
         <>
-          - FEED {index + 1} - <br />
-          FEED {index + 1} ID: {feedId} <br />
-          FEED {index + 1} DEPENDENT: {feed.isDependent ? "True" : "False"}{" "}
+          <Separator orientation="vertical" className="mt-2 h-px bg-gray-800" />
+          <span className="font-bold">FEED {index + 1}</span>
           <br />
+          ID: {feedId} <br />
+          DEPENDENT: {feed.isDependent ? "True" : "False"} <br />
+          AVAILABLE: {feed.available ? "True" : "False"} <br />
+          IS ACQUIRING: {feed.isAcquiring ? "True" : "False"} <br />
           {feed.isDependent ? (
             <>
               | PARENT FEED: {feed.hookFeedId}
@@ -129,15 +136,11 @@ function SDM_() {
           ) : (
             <>
               | DEPENDENT FEEDS({feed.hooks.length}): {feed.hooks.join(", ")}
+              <br />| DOCS FROM CACHE: {feed.docsFromCache}
               <br />
             </>
           )}
-          FEED {index + 1} AVAILABLE: {feed.available ? "True" : "False"} <br />
-          FEED {index + 1} IS ACQUIRING: {feed.isAcquiring ? "True" : "False"}{" "}
-          <br />
-          FEED {index + 1} LAST UPDATE: {feed.latestUpdate.toISOString()} <br />
-          FEED {index + 1} DATA LENGTH: {feed.data.length} <br />| FEED{" "}
-          {index + 1} DATA PREVIEW:{" "}
+          DATA LENGTH: {feed.data.length} <br />| DATA PREVIEW:{" "}
           {feed.data.slice(0, 5).map((task, i) => {
             return (i !== 0 ? ", " : "") + task.name;
           })}{" "}

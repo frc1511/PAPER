@@ -1,7 +1,7 @@
 {
   "name": "Paper",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "generate-keys": "tsx scripts/generateEd25519Keys.ts",
-    "preversion": "npm run lint && npm run test && npm run build",
+    "preversion": "npm run lint && npm run test -- run && npm run build",
     "version": "git add -A",
     "postversion": "git push && git push --tags"
   },

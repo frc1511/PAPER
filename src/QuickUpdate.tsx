@@ -91,7 +91,7 @@ export default function QuickUpdate() {
       } else {
         await quickUpdateTask(data);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if ((e as FirestoreError).code === "not-found") {
         setErr("That part number does not exist");
       } else {

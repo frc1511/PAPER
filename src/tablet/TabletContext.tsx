@@ -54,12 +54,14 @@ export function TabletContextProvider({ children }: { children: ReactNode }) {
       auth.claims?.verified &&
       auth.isAllowedThisDevice
     ) {
+      if (!db) throw ReferenceError("Firebase DB is undefined");
+
       (async () => {
         feedManager.acquireFeed({
           feedID: "allParts",
           name: "All Parts",
           hookFeed: false,
-          collectionRef: collection(db!, "/parts"),
+          collectionRef: collection(db, "/parts"),
           position: {},
         });
       })();

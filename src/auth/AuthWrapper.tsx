@@ -115,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export default function AuthWrapper({ children }: { children: ReactNode }) {
   return (
+    // biome-ignore lint/style/noNonNullAssertion: Null guard exists at root of project (main.tsx)
     <FirebaseUIProvider ui={ui!}>
       <AuthProvider>{children}</AuthProvider>
     </FirebaseUIProvider>

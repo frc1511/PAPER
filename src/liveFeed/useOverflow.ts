@@ -8,7 +8,9 @@ export default function useOverflow<T extends HTMLElement>() {
     if (!ref.current) return;
 
     const check = () => {
-      const el = ref.current!;
+      if (!ref.current) return;
+
+      const el = ref.current;
       setOverflowingAmount(el.scrollWidth - el.clientWidth);
     };
 

@@ -6,7 +6,6 @@ import type { LayoutItem } from "react-grid-layout";
 export type Feed = {
   data: Task[];
   name: string;
-  latestUpdate: Date;
   available: boolean;
   isAcquiring: boolean;
   unsubscribe: Unsubscribe;
@@ -16,6 +15,7 @@ export type Feed = {
       isDependent: false;
       collectionRef: CollectionReference;
       hooks: string[];
+      docsFromCache: number;
     }
   | {
       isDependent: true; // Allows for feeds to be dependents of other feeds so they don't need to create their own connection to the server
@@ -72,6 +72,7 @@ export type UnresolvedTask = {
   owner: number;
   machine: number;
   id: string;
+  lastUpdated: Date;
 };
 
 export type Task = {

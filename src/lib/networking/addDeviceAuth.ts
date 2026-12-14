@@ -5,7 +5,9 @@ export async function addDeviceAuth(
   userId: string,
   deviceId: string,
 ): Promise<undefined> {
-  const docRef = doc(db!, `/users/${userId}`);
+  if (!db) throw ReferenceError("Firebase DB is undefined");
+
+  const docRef = doc(db, `/users/${userId}`);
   await updateDoc(docRef, {
     allowedDevices: arrayUnion(deviceId),
   });
