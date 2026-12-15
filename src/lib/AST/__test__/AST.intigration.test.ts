@@ -15,11 +15,14 @@ const baseContext: ASTContext = {
 
 describe("FilterSpecBuilder - functions as intended", () => {
   it("basic condition works", () => {
-    expect(condition("age", "eq", "25")).toStrictEqual(
-      { type: "condition", lhs: "age", op: "eq", rhs: "25" }
-    );
+    expect(condition("age", "eq", "25")).toStrictEqual({
+      type: "condition",
+      lhs: "age",
+      op: "eq",
+      rhs: "25",
+    });
   });
-})
+});
 
 describe("ASTFilterSolvesTrue - basic comparisons", () => {
   it("solves equality (eq) when values match", () => {

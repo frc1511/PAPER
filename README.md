@@ -31,6 +31,11 @@ python3 ./admin/encrypter2000.py
 # Save the key in a safe spot, you'll use it to login to the admin python script
 npm run dev
 ```
+
+### Firebase failed-precondition
+
+For the subteam feeds, an index needs to be created for the query so that it can be optimized / other database queries. A error will appear when an index is needed (which it will), it provides a link to create this index which you should follow and create. It will use minimal extra resources (maybe 10 extra reads a day when used regularly).
+
 ### Commits
 
 Commits should follow the style provided by [Conventional Commits](https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13). Currently, only commits from `SGOTI2` will be considered as long as the project remains in Alpha / Beta while the overall project structure / layout is being created.

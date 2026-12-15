@@ -28,22 +28,7 @@ import questionary
 # CONFIG
 # ------------------------
 
-# Claims every user should have
-REQUIRED_CLAIMS = {
-  "role": "user"
-}
-
 console = Console()
-
-
-def claims_missing(claims):
-  if claims is None:
-    claims = {}
-
-  for key, value in REQUIRED_CLAIMS.items():
-    if claims.get(key) != value:
-      return True
-  return False
 
 def yesNo(condition: bool, flip: bool = False):
   return f"[green]{"NO" if flip else "YES"}[/green]" if condition else f"[red]{"YES" if flip else "NO"}[/red]"
@@ -58,7 +43,7 @@ def list_users():
   table.add_column("Live Feed")
   table.add_column("Tablet")
   table.add_column("Admin")
-  table.add_column("Needs Update")
+  table.add_column("Subteams")
   table.add_column("Claims JSON")
 
   users: list[_user_mgt.ExportedUserRecord] = []
@@ -70,8 +55,6 @@ def list_users():
   while page:
     for user in page.users:
       claims = user.custom_claims or {}
-      
-      needs = claims_missing(claims)
 
       table.add_row(
         str(index),
@@ -81,7 +64,7 @@ def list_users():
         yesNo(claims.get("feedAllow", False)),
         yesNo(claims.get("tabletAllowed", False)),
         yesNo(claims.get("admin", False)),
-        yesNo(needs, True),
+        str(claims.get("subteams", [])),
         str(claims),
       )
 
@@ -111,6 +94,7 @@ def edit_user(user: _user_mgt.ExportedUserRecord):
         "Set 'feedAllow' claim",
         "Set 'tabletAllowed' claim",
         "Set 'admin' claim",
+        "Set 'subteams' claim",
         "Clear claims",
         "Cancel"
       ]
@@ -155,19 +139,61 @@ def edit_user(user: _user_mgt.ExportedUserRecord):
       return
 
     if mode == "Set 'tabletAllowed' claim":
-          boolean = questionary.select(
-            "New tabletAllowed claim",
-            choices=[
-              "Yes",
-              "No"
-            ]
-          ).ask()
-          
-          merged = current.copy()
-          merged.update({ "tabletAllowed": boolean == "Yes" })
-          new_claims = merged
-          auth.set_custom_user_claims(user.uid, new_claims)
+      boolean = questionary.select(
+        "New tabletAllowed claim",
+        choices=[
+          "Yes",
+          "No"
+        ]
+      ).ask()
+      
+      merged = current.copy()
+      merged.update({ "tabletAllowed": boolean == "Yes" })
+      new_claims = merged
+      auth.set_custom_user_claims(user.uid, new_claims)
+      return
+    
+    if mode == "Set 'subteams' claim":
+      currentSubteams: list[int] = current.get("subteams", [])
+      
+      print("Current subteams:", currentSubteams)
+      operation = questionary.select(
+        "Operation",
+        choices=[
+          "Add",
+          "Remove",
+          "Clear"
+        ]
+      ).ask()
+      
+      if operation == "Add":
+        choice = questionary.text(
+          "New subteam USD index"
+        ).ask()
+        
+        if not choice.isdigit():
+          print("Not a digit")
           return
+        
+        currentSubteams.append(int(choice))
+      elif operation == "Remove":
+        choice = questionary.text(
+          "Remove subteam USD index"
+        ).ask()
+        
+        if not choice.isdigit():
+          print("Not a digit")
+          return
+        
+        currentSubteams.remove(int(choice))
+      else:
+        currentSubteams = []
+        
+      merged = current.copy()
+      merged.update({ "subteams": currentSubteams })
+      new_claims = merged
+      auth.set_custom_user_claims(user.uid, new_claims)
+      return
     
     if mode == "Set 'admin' claim":
       boolean = questionary.select(

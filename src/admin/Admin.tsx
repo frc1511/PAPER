@@ -24,17 +24,17 @@ export default function Admin() {
           className={linkClassname}
         >
           <MdChevronRight className="text-3xl" />
-          Workload
+          Student Workload
         </Link>
         <Link
           to="/admin/Coordination/Global/Intigration"
           className={linkClassname}
         >
           <MdChevronRight className="text-3xl" />
-          Intigration Status
+          Intigration
         </Link>
 
-        <h3 className={h3Classname}>Subteam</h3>
+        <h3 className={h3Classname}>Subteams</h3>
         {Object.entries(USD.subteamMapping).map(([k, name]) => (
           <Link
             to={`/admin/Coordination/Subteam/${k}`}

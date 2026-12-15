@@ -1,17 +1,13 @@
-import {
-  type CollectionReference,
-  getDocsFromCache,
-  query,
-} from "firebase/firestore";
+import { getDocsFromCache, type Query, query } from "firebase/firestore";
 import { convertFromDoc, resolveTask } from "./convertDoc";
 
-export default async function GetCachedFeed(collection: CollectionReference) {
-  console.log(`Full Feed local request for collection: ${collection.path}`);
+export default async function GetCachedFeed(collection: Query) {
+  console.log(`Full Feed local request for a collection`);
   const query_ = query(collection);
   const docs = await getDocsFromCache(query_);
 
   if (docs.empty) {
-    console.log("No docs for collection:", collection.path);
+    console.log("No docs for a collection");
     return [];
   }
 

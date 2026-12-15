@@ -1,3 +1,5 @@
+import { USD } from "./unifiedStaticData";
+
 export function getKeyByValue(value: unknown, object: object) {
   return Object.keys(object).find(
     (key) => object[key as keyof typeof object] === value,
@@ -42,4 +44,13 @@ export function fusePartPrefix(subsystem: number, pid: number) {
   console.log(partNumber);
 
   return partNumber;
+}
+
+export function subteamStringIndexDoesntExist(subteamIdStr?: string) {
+  return (
+    !subteamIdStr ||
+    Number.isNaN(Number(subteamIdStr)) ||
+    Number(subteamIdStr) < 0 ||
+    !Object.keys(USD.subteamMapping).includes(subteamIdStr)
+  );
 }

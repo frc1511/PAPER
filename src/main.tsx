@@ -10,6 +10,9 @@ import "./font.ts";
 import { registerSW } from "virtual:pwa-register";
 import Account from "./Account.tsx";
 import Admin from "./admin/Admin.tsx";
+import AdminCoordination from "./admin/AdminCoordination.tsx";
+import AdminCoordinationGate from "./admin/AdminCoordinationGate.tsx";
+import AdminCoordinationSubteam from "./admin/AdminCoordinationSubteam.tsx";
 import AdminGate from "./admin/AdminGate.tsx";
 import DeviceAuth from "./admin/DeviceAuth.tsx";
 import SINNCTManagement from "./admin/SINNCT_management.tsx";
@@ -50,13 +53,35 @@ createRoot(document.getElementById("root")!).render(
             <HashRouter>
               <Routes>
                 <Route path="*" element={<NotFound />} />
+                <Route
+                  path="admin/Coordination"
+                  element={<AdminCoordinationGate />}
+                >
+                  <Route path="" element={<AdminCoordination />} />
+                  <Route path="Global">
+                    <Route
+                      path=""
+                      element={<Navigate to="/admin/Coordination" />}
+                    />
+                    <Route path="Intigration" element={<div />} />
+                  </Route>
+                  <Route path="Subteam">
+                    <Route
+                      path=""
+                      element={<Navigate to="/admin/Coordination" />}
+                    />
+                    <Route
+                      path=":subteamIdStr"
+                      element={<AdminCoordinationSubteam />}
+                    />
+                  </Route>
+                </Route>
                 <Route path="/admin" element={<AdminGate />}>
                   <Route path="" element={<Admin />} />
-                  <Route path="Coordination">
-                    <Route path="Global">
-                      <Route path="Workload" element={<AdminWorkload />} />
-                    </Route>
-                  </Route>
+                  <Route
+                    path="Coordination/Global/Workload"
+                    element={<AdminWorkload />}
+                  />
                   <Route path="SysAdmin">
                     <Route path="" element={<Navigate to="/admin" />} />
                     <Route path="Users">

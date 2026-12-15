@@ -2,6 +2,7 @@ import { type ReactNode, useContext, useEffect } from "react";
 import { MdWarning } from "react-icons/md";
 import { FeedManager } from "../lib/feedManager";
 import type { Task, VisualFeed } from "../lib/networking/types";
+import { toTitleCase } from "../lib/util";
 import Cell from "./LiveFeedCell";
 
 function LiveFeedError({ children }: { children: ReactNode }) {
@@ -27,6 +28,18 @@ export default function LiveFeed({
   }, [feedManager, feedSettings]);
 
   const feed = feedManager.feeds[feedSettings.feedID];
+  const cols: Partial<{
+    [keys in keyof Task]: string;
+  }> = {
+    status: "w-32",
+    name: "w-32 2xl:w-auto",
+    subteam: "w-32 2xl:w-auto",
+    priority: "w-24",
+    pid: "w-20",
+    qty: "w-12",
+    due: "w-32 2xl:w-auto",
+    owner: "w-32 2xl:w-auto",
+  };
 
   return (
     <div
@@ -58,30 +71,14 @@ export default function LiveFeed({
               <table className="w-full text-left table-fixed border-separate border-spacing-0">
                 <thead className="table-header-group h-8 sticky top-0 z-10">
                   <tr>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-32">
-                      Status
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-32 lg:w-auto">
-                      Name
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-32 lg:w-auto">
-                      Subteam
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-24">
-                      Priority
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-20">
-                      Part
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-12">
-                      QTY
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-32 lg:w-auto">
-                      Due
-                    </th>
-                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-32 lg:w-auto">
-                      Owner
-                    </th>
+                    {Object.entries(cols).map(([name, size]) => (
+                      <th
+                        className={`border border-gray-700 bg-gray-800 py-1 ps-2 ${size}`}
+                        key={name}
+                      >
+                        {name === "pid" ? "Part" : toTitleCase(name)}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -90,17 +87,14 @@ export default function LiveFeed({
                       className="leading-none overflow-hidden h-4"
                       key={task.id}
                     >
-                      {(Object.keys(task) as Array<keyof Task>)
-                        .filter(
-                          (k) => k !== "id" && k !== "machine" && k !== "raw",
-                        )
-                        .map((dataKey) => (
-                          <Cell
-                            task={task}
-                            dataKey={dataKey}
-                            key={task.id + dataKey}
-                          />
-                        ))}
+                      {Object.keys(cols).map((dataKey) => (
+                        <Cell
+                          task={task}
+                          //@ts-expect-error: We already know that the keys of the cols object are `keyof Task`
+                          dataKey={dataKey}
+                          key={task.id + dataKey}
+                        />
+                      ))}
                     </tr>
                   ))}
                 </tbody>

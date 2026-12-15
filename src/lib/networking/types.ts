@@ -1,5 +1,5 @@
 import type { Unsubscribe } from "firebase/database";
-import type { CollectionReference } from "firebase/firestore";
+import type { Query } from "firebase/firestore";
 import type { LayoutItem } from "react-grid-layout";
 
 // An object that updates based on a snapshot listener in firestore
@@ -13,7 +13,7 @@ export type Feed = {
 } & (
   | {
       isDependent: false;
-      collectionRef: CollectionReference;
+      collectionRef: Query;
       hooks: string[];
       docsFromCache: number;
     }
@@ -33,7 +33,7 @@ export type VisualFeed = {
 } & (
   | {
       hookFeed: false;
-      collectionRef: CollectionReference;
+      collectionRef: Query;
     }
   | {
       hookFeed: true; // Allows for feeds to be dependents of other feeds so they don't need to create their own connection to the server
