@@ -1,5 +1,5 @@
 import { type ReactNode, useContext, useEffect } from "react";
-import { MdWarning } from "react-icons/md";
+import { MdDeleteForever, MdWarning } from "react-icons/md";
 import { FeedManager } from "../lib/feedManager";
 import type { Task, VisualFeed } from "../lib/networking/types";
 import { toTitleCase } from "../lib/util";
@@ -43,11 +43,10 @@ export default function AdminCoordinationFeed({
 
   return (
     <div
-      className="rounded border border-gray-700 bg-gray-800 py-5 px-4 shadow-[8px_8px_0px] shadow-gray-950/40 inline-flex flex-col overflow-hidden w-full h-full"
+      className="rounded bg-gray-900 shadow-[8px_8px_0px] shadow-gray-950/40 inline-flex flex-col overflow-hidden w-full h-full"
       style={{ fontFamily: "JetBrains Mono" }}
     >
-      <h4 className="text-lg lg:text-3xl font-bold">{feedSettings.name}</h4>
-      <div className="flex-1 relative overflow-hidden mt-3">
+      <div className="flex-1 relative overflow-hidden">
         {(!feed && (
           <LiveFeedError>
             Feed "{feedSettings.name}"({feedSettings.feedID}) doesn't exist in
@@ -79,12 +78,15 @@ export default function AdminCoordinationFeed({
                         {name === "pid" ? "Part" : toTitleCase(name)}
                       </th>
                     ))}
+                    <th className="border border-gray-700 bg-gray-800 py-1 ps-2 w-12">
+                      Del
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {((feed?.data ?? []) as Task[]).map((task) => (
                     <tr
-                      className="leading-none overflow-hidden h-4"
+                      className="leading-none overflow-hidden h-4 last:border-b border-gray-700"
                       key={task.id}
                     >
                       {Object.keys(cols).map((dataKey) => (
@@ -95,6 +97,13 @@ export default function AdminCoordinationFeed({
                           key={task.id + dataKey}
                         />
                       ))}
+                      {/** biome-ignore lint/a11y/useKeyWithClickEvents: I don't care to add it rn sorry */}
+                      <td
+                        className="border border-gray-700 py-1 flex justify-center"
+                        onClick={() => alert("Not functional right now")}
+                      >
+                        <MdDeleteForever className="text-xl text-red-500" />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

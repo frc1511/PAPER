@@ -43,7 +43,7 @@ export default function Cell({
         dataKey === "status" && task.raw.status === TaskStatus.Outdated,
         "line-through",
         task.raw.status === TaskStatus.Outdated,
-        "opacity-20",
+        "text-gray-500",
         (
           [TaskStatus.Outdated, TaskStatus.Done, TaskStatus.Hold] as number[]
         ).includes(task.raw.status),

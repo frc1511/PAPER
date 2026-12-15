@@ -49,7 +49,7 @@ export default function AdminCoordinationSubteam() {
   const subteamId = Number(subteamIdStr);
 
   return (
-    <div className="p-5 overflow-y-scroll h-full pb-32">
+    <div className="p-5 overflow-y-scroll h-full pb-32 flex flex-col">
       <h1 className="text-3xl font-bold">
         {USD.subteamMapping[subteamId]} Subteam
       </h1>
@@ -60,7 +60,7 @@ export default function AdminCoordinationSubteam() {
       <AdminCoordinationFeed
         feedSettings={{
           feedID: `subteam${subteamIdStr}`,
-          name: USD.machineMapping[subteamId],
+          name: USD.subteamMapping[subteamId],
           hookFeed: true,
           hookFeedId: "subteamParts",
           hookCondition: (task) => {
@@ -68,7 +68,7 @@ export default function AdminCoordinationSubteam() {
               condition(
                 "task.subteam",
                 "eq",
-                `subteam.${USD.machineMapping[subteamId].replaceAll(" ", "_")}`,
+                `subteam.${USD.subteamMapping[subteamId].replaceAll(" ", "_")}`,
               ),
               PAPERContext(task),
             );

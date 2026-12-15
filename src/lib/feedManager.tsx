@@ -87,6 +87,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
         produce((draft) => {
           // Partent feed for this depedent feed exists
           if (Object.keys(draft).includes(feedProto.hookFeedId)) {
+            console.log("Slave found master feed");
             if (draft[feedProto.hookFeedId].isDependent) return; // Typecheck
             // Add depndent feed to the parent feed
             //@ts-expect-error
@@ -120,8 +121,10 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     // Feed exists
     if (Object.keys(feeds_).includes(feedId)) {
       if (feeds_[feedId].isAcquiring || feeds_[feedId].available) return;
+      console.log("Resuming master aquisition");
       setFeed(feedId, { ...feeds_[feedId], isAcquiring: true });
     } else {
+      console.log("Master blank registered");
       setFeed(feedId, {
         name: visual.name,
         data: [],
@@ -137,6 +140,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     }
 
     const data = (await GetCachedFeed(visual.collectionRef)).filter((v) => !!v);
+    console.log("Master fetched feeds");
 
     setFeeds_(
       produce((draft) => {
@@ -149,12 +153,12 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
           Object.entries(draft).forEach(([hookId, feed]) => {
             if (feed.isDependent) {
               if (
-                !feed.hookLinked &&
                 feed.hookFeedId === feedId &&
                 !draft[feedId].isDependent &&
                 feed.isDependent
               ) {
-                // These last two terms are just for type checking, they should already be true
+                // These last two terms (in the if) are just for type checking, they should already be true
+                console.log("Master found hook not linked");
                 draft[feedId].hooks = [...draft[feedId].hooks, hookId];
                 draft[hookId] = {
                   ...feed,
@@ -167,7 +171,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
             }
           });
 
-          console.log(draft[feedId].hooks.length);
+          console.log("Hooks:", draft[feedId].hooks.length);
 
           draft[feedId].hooks.forEach((hookId) => {
             if (!draft[hookId].isDependent) return;
