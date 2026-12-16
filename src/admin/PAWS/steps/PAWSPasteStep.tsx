@@ -1,19 +1,19 @@
 import { type Dispatch, useState } from "react";
-import {
-  PAWSExcelInterpret,
-  type PAWSModification,
-} from "../../../lib/PAWSExcelInterpreter";
+import { PAWSExcelInterpret } from "../../../lib/PAWS/PAWSExcelInterpreter";
+import type { PAWSData } from "../../../lib/PAWS/types";
 
 export default function PAWSPasteStep({
   setModifications,
+  setTab,
 }: {
-  setModifications: Dispatch<React.SetStateAction<PAWSModification[] | null>>;
+  setModifications: Dispatch<React.SetStateAction<PAWSData[] | null>>;
+  setTab: Dispatch<React.SetStateAction<number>>;
 }) {
   const [err, setErr] = useState<Error>();
   return (
     <div className="flex gap-3 h-full">
-      <div className="overflow-y-scroll">
-        <div className="flex flex-col gap-3">
+      <div className="overflow-y-auto">
+        <div className="flex flex-col gap-3 p-4">
           <h4 className="text-2xl font-bold">Step #1</h4>
           <label htmlFor="PAWSpaste">Paste the parts and assembalies log</label>
           <textarea
@@ -28,17 +28,18 @@ export default function PAWSPasteStep({
                 const mods = PAWSExcelInterpret(e.target.value);
                 setErr(undefined);
                 setModifications(mods);
+                setTab(1);
               } catch (e: unknown) {
                 if (e instanceof Error) setErr(e);
               }
             }}
           />
-          <p>
+          <p className="text-gray-500 text-xs">
             Get this by clicking the arrow in the top right to copy the whole
             sheet
           </p>
           {err && (
-            <p>
+            <p className="text-red-500 font-bold">
               [{err.name}] {err.message}
             </p>
           )}

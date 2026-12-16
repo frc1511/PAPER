@@ -1,5 +1,6 @@
-import { USD } from "./unifiedStaticData";
-import { crackPartPrefix, fusePartPrefix } from "./util";
+import { USD } from "../unifiedStaticData";
+import { crackPartPrefix, fusePartPrefix } from "../util";
+import { type PAWSData, PAWSExcelInterpError } from "./types";
 
 const headerMarker = /^\$\$PAPER.HEADER\$\$$/gim;
 const nameHeader = /Description|Name$/gim;
@@ -13,31 +14,6 @@ const ownerHeader = /Fabricator|Owner|Worker/gim;
 const completeHeader = /Finished|Part Complete[^A-Za-z]/gim;
 const qtyRobotHeader = /Quantity per Robot|Robot Qty/gim;
 const qtySpareHeader = /Spares per Robot|Spares Needed/gim;
-
-export class PAWSExcelInterpError extends Error {
-  constructor(msg: string) {
-    super(msg);
-    this.name = "PAWSExcelInterpError";
-
-    Object.setPrototypeOf(this, PAWSExcelInterpError.prototype);
-  }
-}
-
-export type PAWSModification = {
-  pidRaw: number;
-  pid: string;
-} & (
-  | {
-      type: "old";
-    }
-  | {
-      type: "new";
-      name: string;
-      machine: number;
-      qty: number;
-      qtyWarning: boolean;
-    }
-);
 
 function findHeader(
   headerRow: string[],
@@ -163,42 +139,81 @@ export function PAWSExcelInterpret(raw: string) {
     ingestDateHeaderIndex,
   } = parseHeaderRow(headerRows[0]);
 
-  const mods: PAWSModification[] = [];
+  const data: PAWSData[] = [];
 
   allData.forEach((row, index) => {
     const { success, partId } = attemptParseOfPartID(
       index,
       row.at(partHeaderIndex),
     );
-    if (!success || !partId) return;
+    const name = row.at(nameHeaderIndex);
 
-    const partIdReadable = `${USD.subteamPrefixes[crackPartPrefix(partId)[0]] ?? "XX"}-${crackPartPrefix(partId)[1].toString().padStart(3, "0")}`;
-
-    const PAPERreadyRaw = row.at(PAPERReadyHeaderIndex);
-    if (
-      !PAPERreadyRaw ||
-      !["YES", "TRUE", "Y", "READY"].includes(PAPERreadyRaw.toUpperCase())
-    ) {
-      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) not ready`);
+    if (!success || !partId) {
+      if (row.at(partHeaderIndex) !== "") {
+        data.push({
+          row: index + 1,
+          success: false,
+          type: "rowSkipped",
+          name: name ?? "No Name",
+          reason: `"${row.at(partHeaderIndex)}" is an invalid part name`,
+        });
+      } else {
+        data.push({
+          row: index + 1,
+          success: false,
+          type: "rowSkipped",
+          name: name ?? "No Name",
+          reason: `Part column was empty`,
+        });
+      }
       return;
     }
 
+    const partIdReadable = `${USD.subteamPrefixes[crackPartPrefix(partId)[0]] ?? "XX"}-${crackPartPrefix(partId)[1].toString().padStart(3, "0")}`;
+
     const ingestDateRaw = row.at(ingestDateHeaderIndex);
+    const PAPERreadyRaw = row.at(PAPERReadyHeaderIndex);
+    const notReady =
+      !PAPERreadyRaw ||
+      !["YES", "TRUE", "Y", "READY"].includes(PAPERreadyRaw.toUpperCase());
     if (ingestDateRaw && ingestDateRaw !== "") {
       // Old part
-      mods.push({
+      data.push({
+        row: index + 1,
+        success: true,
         type: "old",
+        name: name ?? "No Name",
         pid: partIdReadable,
         pidRaw: partId,
+        ingestWarning: notReady,
       });
       console.log(
-        `Successfuly found ${partIdReadable} which claims to already exist`,
+        `[ROW-${index + 1}] Successfuly found ${partIdReadable} which claims to already exist`,
       );
       return;
     }
 
-    const nameRaw = row.at(nameHeaderIndex);
-    if (!nameRaw || nameRaw === "") {
+    if (notReady) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "partNotReady",
+        name: name ?? "No Name",
+        pid: partIdReadable,
+      });
+      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) not ready`);
+      return;
+    }
+
+    if (!name || name === "") {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "error",
+        pid: partIdReadable,
+        reason: "no part name",
+        name: "---",
+      });
       console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) has no name`);
       return;
     }
@@ -209,6 +224,14 @@ export function PAWSExcelInterpret(raw: string) {
         machineName.toLowerCase() === processRaw?.toLocaleLowerCase(),
     );
     if (!machine) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "error",
+        pid: partIdReadable,
+        reason: "has a invalid manufactuer",
+        name: name,
+      });
       console.warn(
         `[ROW-${index + 1}] Part (${partIdReadable}) has a invalid manufactuer`,
       );
@@ -222,6 +245,14 @@ export function PAWSExcelInterpret(raw: string) {
       (!robotQtyRaw || robotQtyRaw === "") &&
       (!spareQtyRaw || spareQtyRaw === "")
     ) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "error",
+        pid: partIdReadable,
+        reason: "lacks any value in all quantity columns",
+        name: name,
+      });
       console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) lacks any qty`);
       return;
     }
@@ -230,6 +261,14 @@ export function PAWSExcelInterpret(raw: string) {
 
     let qtyTotal = 0;
     if (Number.isNaN(robotQty) && Number.isNaN(spareQty)) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "error",
+        pid: partIdReadable,
+        reason: "every quantity column is not set to a number",
+        name: name,
+      });
       console.warn(
         `[ROW-${index + 1}] Part (${partIdReadable}) has every qty set to not a number`,
       );
@@ -239,20 +278,22 @@ export function PAWSExcelInterpret(raw: string) {
     if (!Number.isNaN(robotQty)) qtyTotal += robotQty;
     if (!Number.isNaN(spareQty)) qtyTotal += spareQty;
 
-    mods.push({
+    data.push({
+      row: index + 1,
+      success: true,
       type: "new",
       pid: partIdReadable,
       pidRaw: partId,
-      name: nameRaw,
+      name: name,
       machine: parseInt(machine[0], 10) ?? 0,
       qty: qtyTotal,
       qtyWarning: Number.isNaN(robotQty) || Number.isNaN(spareQty),
     });
     console.log(
-      `Successfuly found ${partIdReadable} which claims that it needs to be added`,
+      `[ROW-${index + 1}] Successfuly found ${partIdReadable} which claims that it needs to be added`,
     );
   });
 
   console.log("Finished interpreting rows");
-  return mods;
+  return data;
 }

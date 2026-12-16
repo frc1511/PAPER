@@ -32,6 +32,10 @@ export function toTitleCase(str: string) {
   );
 }
 
+export function firstCaps(str: string) {
+  return str.charAt(0).toUpperCase() + str.substring(1);
+}
+
 export function crackPartPrefix(partNumber: number) {
   const pid = partNumber & 0b0000111111111111;
   const subsystem = (partNumber & 0b1111000000000000) >> 12;
