@@ -1,5 +1,5 @@
 import { collection, query, where } from "firebase/firestore";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
 import { ASTFilterSolvesTrue } from "../lib/AST/AST";
@@ -10,12 +10,14 @@ import { db } from "../lib/networking/firebase";
 import { USD } from "../lib/unifiedStaticData";
 import { subteamStringIndexDoesntExist } from "../lib/util";
 import AdminCoordinationFeed from "./AdminCoordinationFeed";
+import PAWS from "./PAWS/PAWS";
 
 export default function AdminCoordinationSubteam() {
   const { subteamIdStr } = useParams();
   const auth = useContext(AuthContext);
   const feedManager = useContext(FeedManager);
   const navigate = useNavigate();
+  const [PAWSopen, setPAWSopen] = useState(false);
 
   let shouldFail = false;
 
@@ -50,13 +52,27 @@ export default function AdminCoordinationSubteam() {
 
   return (
     <div className="p-5 overflow-y-scroll h-full pb-32 flex flex-col">
-      <h1 className="text-3xl font-bold">
-        {USD.subteamMapping[subteamId]} Subteam
-      </h1>
-      <p className="text-gray-500 mb-5">
-        Coordinate part production for the team from here. You'll be able to see
-        and manage parts for your respective subteam.
-      </p>
+      <div className="flex justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">
+            {USD.subteamMapping[subteamId]} Subteam
+          </h1>
+          <p className="text-gray-500 mb-5">
+            Coordinate part production for the team from here. You'll be able to
+            see and manage parts for your respective subteam.
+          </p>
+        </div>
+        <div>
+          <button
+            onClick={() => setPAWSopen(true)}
+            type="button"
+            className="text-white p-2 px-3 rounded bg-blue-500 cursor-pointer hover:bg-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            PAWS
+          </button>
+        </div>
+      </div>
+      <PAWS openModal={PAWSopen} setOpenModal={setPAWSopen} />
       <AdminCoordinationFeed
         feedSettings={{
           feedID: `subteam${subteamIdStr}`,

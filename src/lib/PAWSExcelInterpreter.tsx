@@ -1,0 +1,258 @@
+import { USD } from "./unifiedStaticData";
+import { crackPartPrefix, fusePartPrefix } from "./util";
+
+const headerMarker = /^\$\$PAPER.HEADER\$\$$/gim;
+const nameHeader = /Description|Name$/gim;
+const partHeader = /Part No|Part #|Part Number/gim;
+const processHeader = /Manufacturing Process|Part Manufacturer/gim;
+const PAPERReadyHeader = /PAPER Ready|Ready for Paper/gim;
+const dateIngestedHeader = /Date.*Ingested|Added.*PAPER/gim;
+const lastStatusHeader =
+  /Manufacturing Status|Fabrication Status|PAPER Status|Latest Status|Last Status/gim;
+const ownerHeader = /Fabricator|Owner|Worker/gim;
+const completeHeader = /Finished|Part Complete[^A-Za-z]/gim;
+const qtyRobotHeader = /Quantity per Robot|Robot Qty/gim;
+const qtySpareHeader = /Spares per Robot|Spares Needed/gim;
+
+export class PAWSExcelInterpError extends Error {
+  constructor(msg: string) {
+    super(msg);
+    this.name = "PAWSExcelInterpError";
+
+    Object.setPrototypeOf(this, PAWSExcelInterpError.prototype);
+  }
+}
+
+export type PAWSModification = {
+  pidRaw: number;
+  pid: string;
+} & (
+  | {
+      type: "old";
+    }
+  | {
+      type: "new";
+      name: string;
+      machine: number;
+      qty: number;
+      qtyWarning: boolean;
+    }
+);
+
+function findHeader(
+  headerRow: string[],
+  humanName: string,
+  regex: RegExp,
+): number {
+  const possibleHeaders: number[] = [];
+  headerRow.forEach((value, index) => {
+    if (value.match(regex)) possibleHeaders.push(index);
+  });
+
+  if (possibleHeaders.length <= 0)
+    throw new PAWSExcelInterpError(
+      `Header row does not contain ${humanName} column, it must match the JS regex ${regex}`,
+    );
+  else if (possibleHeaders.length > 1)
+    throw new PAWSExcelInterpError(
+      `Header row contains too many ${humanName} columns, matching the JS regex ${regex}`,
+    );
+
+  return possibleHeaders[0] as number;
+}
+
+// biome-ignore format: Looks better this way
+function parseHeaderRow(headerRow: string[]) {
+  // TODO: Make this a object and just iter over entries w/ regex
+  const partHeaderIndex       = findHeader(headerRow, "Part Number", partHeader);
+  const nameHeaderIndex       = findHeader(headerRow, "Part Name", nameHeader);
+  const processHeaderIndex    = findHeader(headerRow, "Manufacturing Process", processHeader);
+  const robotQtyHeaderIndex   = findHeader(headerRow, "QTY per Robot", qtyRobotHeader);
+  const spareQtyHeaderIndex   = findHeader(headerRow, "Spare QTY", qtySpareHeader);
+  const PAPERReadyHeaderIndex = findHeader(headerRow, "PAPER Ready", PAPERReadyHeader);
+  const ingestDateHeaderIndex = findHeader(headerRow, "PAPER Ingest Date", dateIngestedHeader);
+  const statusHeaderIndex     = findHeader(headerRow, "PAPER Status", lastStatusHeader);
+  const ownerHeaderIndex      = findHeader(headerRow, "PAPER Owner", ownerHeader);
+  const completeHeaderIndex   = findHeader(headerRow, "PAPER Complete", completeHeader);
+  
+  return {
+    partHeaderIndex,
+    nameHeaderIndex,
+    processHeaderIndex,
+    robotQtyHeaderIndex,
+    spareQtyHeaderIndex,
+    PAPERReadyHeaderIndex,
+    ingestDateHeaderIndex,
+    statusHeaderIndex,
+    ownerHeaderIndex,
+    completeHeaderIndex
+  }
+}
+
+function attemptParseOfPartID(index: number, partHeader?: string) {
+  if (partHeader === "") {
+    // console.debug(`[ROW-${index + 1}] Rejected`);
+    return { success: false };
+  }
+  if (
+    !partHeader ||
+    partHeader.length < 4 ||
+    !USD.subteamPrefixes.some((prefix) => partHeader.slice(0, 2).match(prefix))
+  ) {
+    // console.warn(`[ROW-${index + 1}] Invalid part id - subteam`);
+    return { success: false };
+  }
+  const pidSubteam = USD.subteamPrefixes.indexOf(
+    partHeader.slice(0, 2).toUpperCase(),
+  );
+  let pidNumber = -1;
+  const split = partHeader.split("-");
+
+  if (split.length > 2) {
+    console.warn(`[ROW-${index + 1}] Invalid part id - Too many hyphens`);
+    return { success: false };
+  }
+
+  if (split.length === 1) {
+    pidNumber = parseInt(partHeader.slice(2, partHeader.length - 1), 10);
+    if (Number.isNaN(pidNumber)) {
+      console.warn(`[ROW-${index + 1}] Invalid part id - Got NaN`);
+      return { success: false };
+    }
+  } else {
+    pidNumber = parseInt(split[1], 10);
+    if (Number.isNaN(pidNumber)) {
+      console.warn(`[ROW-${index + 1}] Invalid part id - Got NaN`);
+      return { success: false };
+    }
+  }
+
+  const partId = fusePartPrefix(pidSubteam, pidNumber);
+
+  return {
+    success: true,
+    partId,
+  };
+}
+
+export function PAWSExcelInterpret(raw: string) {
+  const rawRows = raw.split("\n");
+  const allData = rawRows.map((row) => row.split("\t"));
+
+  if (allData.length < 10)
+    throw new PAWSExcelInterpError("Not enough columns to begin parsing");
+
+  const headerRows = allData.filter((row) =>
+    row.some((cell) => cell.match(headerMarker)),
+  );
+
+  if (headerRows.length <= 0)
+    throw new PAWSExcelInterpError(
+      "Header row not marked please add $$PAPER.HEADER$$ somewhere in the header row",
+    );
+  else if (headerRows.length > 1)
+    throw new PAWSExcelInterpError("Too many header row markers");
+
+  const {
+    partHeaderIndex,
+    nameHeaderIndex,
+    processHeaderIndex,
+    robotQtyHeaderIndex,
+    spareQtyHeaderIndex,
+    PAPERReadyHeaderIndex,
+    ingestDateHeaderIndex,
+  } = parseHeaderRow(headerRows[0]);
+
+  const mods: PAWSModification[] = [];
+
+  allData.forEach((row, index) => {
+    const { success, partId } = attemptParseOfPartID(
+      index,
+      row.at(partHeaderIndex),
+    );
+    if (!success || !partId) return;
+
+    const partIdReadable = `${USD.subteamPrefixes[crackPartPrefix(partId)[0]] ?? "XX"}-${crackPartPrefix(partId)[1].toString().padStart(3, "0")}`;
+
+    const PAPERreadyRaw = row.at(PAPERReadyHeaderIndex);
+    if (
+      !PAPERreadyRaw ||
+      !["YES", "TRUE", "Y", "READY"].includes(PAPERreadyRaw.toUpperCase())
+    ) {
+      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) not ready`);
+      return;
+    }
+
+    const ingestDateRaw = row.at(ingestDateHeaderIndex);
+    if (ingestDateRaw && ingestDateRaw !== "") {
+      // Old part
+      mods.push({
+        type: "old",
+        pid: partIdReadable,
+        pidRaw: partId,
+      });
+      console.log(
+        `Successfuly found ${partIdReadable} which claims to already exist`,
+      );
+      return;
+    }
+
+    const nameRaw = row.at(nameHeaderIndex);
+    if (!nameRaw || nameRaw === "") {
+      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) has no name`);
+      return;
+    }
+
+    const processRaw = row.at(processHeaderIndex);
+    const machine = Object.entries(USD.machineMapping).find(
+      ([_, machineName]) =>
+        machineName.toLowerCase() === processRaw?.toLocaleLowerCase(),
+    );
+    if (!machine) {
+      console.warn(
+        `[ROW-${index + 1}] Part (${partIdReadable}) has a invalid manufactuer`,
+      );
+      return;
+    }
+    // TODO: Aliases for manufactuers
+
+    const robotQtyRaw = row.at(robotQtyHeaderIndex);
+    const spareQtyRaw = row.at(spareQtyHeaderIndex);
+    if (
+      (!robotQtyRaw || robotQtyRaw === "") &&
+      (!spareQtyRaw || spareQtyRaw === "")
+    ) {
+      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) lacks any qty`);
+      return;
+    }
+    const robotQty = parseInt(robotQtyRaw ?? "", 10);
+    const spareQty = parseInt(spareQtyRaw ?? "", 10);
+
+    let qtyTotal = 0;
+    if (Number.isNaN(robotQty) && Number.isNaN(spareQty)) {
+      console.warn(
+        `[ROW-${index + 1}] Part (${partIdReadable}) has every qty set to not a number`,
+      );
+      return;
+    }
+
+    if (!Number.isNaN(robotQty)) qtyTotal += robotQty;
+    if (!Number.isNaN(spareQty)) qtyTotal += spareQty;
+
+    mods.push({
+      type: "new",
+      pid: partIdReadable,
+      pidRaw: partId,
+      name: nameRaw,
+      machine: parseInt(machine[0], 10) ?? 0,
+      qty: qtyTotal,
+      qtyWarning: Number.isNaN(robotQty) || Number.isNaN(spareQty),
+    });
+    console.log(
+      `Successfuly found ${partIdReadable} which claims that it needs to be added`,
+    );
+  });
+
+  console.log("Finished interpreting rows");
+  return mods;
+}
