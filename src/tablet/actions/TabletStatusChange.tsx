@@ -132,7 +132,7 @@ export default function TabletStatusChange() {
               <circle
                 cx="12"
                 cy="12"
-                r="10"
+                r="8"
                 stroke="currentColor"
                 strokeWidth="4"
                 className="opacity-20"

@@ -158,6 +158,7 @@ export function PAWSExcelInterpret(raw: string) {
           reason: `"${row.at(partHeaderIndex)}" is an invalid part name`,
         });
       } else {
+        if (row.every((cell) => cell === "")) return; // Empty rows get completly ignored
         data.push({
           row: index + 1,
           success: false,

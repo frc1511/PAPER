@@ -11,6 +11,8 @@ export type PAWSPart = {
   success: true;
   pidRaw: number;
   pid: string;
+  name: string;
+  row: number;
 } & (
   | {
       type: "old";

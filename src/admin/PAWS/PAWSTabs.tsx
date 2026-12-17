@@ -48,16 +48,17 @@ export default function PAWSTabs() {
           <PAWSCheckStep
             modifications={modifications ?? []}
             setBlessing={setBlessing}
+            setTab={setTab}
           />
         </Tabs.Panel>
-        <Tabs.Panel className={panelClassName} value={2}>
+        <Tabs.Panel className={panelClassName} value={2} keepMounted>
           <PAWSSyncStep
             modifications={modifications ?? []}
             blessed={hasBlessing}
             setTab={setTab}
           />
         </Tabs.Panel>
-        <Tabs.Panel className={panelClassName} value={3}>
+        <Tabs.Panel className={panelClassName} value={3} keepMounted>
           <PAWSCopyStep />
         </Tabs.Panel>
       </div>

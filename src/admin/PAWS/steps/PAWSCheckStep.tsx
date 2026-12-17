@@ -6,8 +6,8 @@ import {
   MdCheckCircle,
   MdDangerous,
   MdDoNotDisturb,
-  MdLock,
   MdRefresh,
+  MdSaveAs,
   MdSkipNext,
   MdWarning,
 } from "react-icons/md";
@@ -62,9 +62,11 @@ function TooltipPopover({
 export default function PAWSCheckStep({
   modifications,
   setBlessing,
+  setTab,
 }: {
   modifications: PAWSData[];
   setBlessing: Dispatch<React.SetStateAction<boolean>>;
+  setTab: Dispatch<React.SetStateAction<number>>;
 }) {
   const addedParts = modifications.filter(
     (mod) => mod.success && mod.type === "new",
@@ -97,7 +99,7 @@ export default function PAWSCheckStep({
             <h5 className="text-lg font-semibold flex justify-between">
               Adding
               <span className="flex items-center gap-1 bg-green-700 text-white px-2 font-bold">
-                <MdAdd />
+                <MdAdd className="mt-px" />
                 {addedParts.length}
               </span>
             </h5>
@@ -151,7 +153,7 @@ export default function PAWSCheckStep({
             <h5 className="text-lg font-semibold flex justify-between">
               Problimatic
               <span className="flex items-center gap-1 bg-red-700 text-white px-2 font-bold">
-                <MdDangerous />
+                <MdDangerous className="mt-px" />
                 {problimaticParts.length}
               </span>
             </h5>
@@ -199,7 +201,7 @@ export default function PAWSCheckStep({
             <h5 className="text-lg font-semibold flex justify-between">
               Checkups
               <span className="flex items-center gap-1 bg-yellow-500 text-black px-2 font-bold">
-                <MdRefresh />
+                <MdRefresh className="mt-px" />
                 {checkupParts.length}
               </span>
             </h5>
@@ -241,7 +243,7 @@ export default function PAWSCheckStep({
             <h5 className="text-lg font-semibold flex justify-between">
               Ignoring
               <span className="flex items-center gap-1 bg-gray-500 text-white px-2 font-bold">
-                <MdDoNotDisturb />
+                <MdDoNotDisturb className="mt-px" />
                 {ignoringParts.length}
               </span>
             </h5>
@@ -275,9 +277,9 @@ export default function PAWSCheckStep({
               className="mt-2 h-px bg-gray-800"
             />
             <h5 className="text-lg font-semibold flex justify-between">
-              Checkups
+              Skipped
               <span className="flex items-center gap-1 bg-blue-500 text-white px-2 font-bold">
-                <MdSkipNext />
+                <MdSkipNext className="mt-px" />
                 {skippedRows.length}
               </span>
             </h5>
@@ -318,11 +320,14 @@ export default function PAWSCheckStep({
             />
             <button
               type="button"
-              onClick={() => setBlessing(true)}
-              className="w-fit font-medium ms-auto inline-flex items-center gap-1 text-white p-2 px-3 rounded bg-blue-500 cursor-pointer hover:bg-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => {
+                setBlessing(true);
+                setTab(2);
+              }}
+              className="w-fit font-bold ms-auto inline-flex items-center gap-1 text-white p-2 px-3 rounded bg-blue-500 cursor-pointer hover:bg-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <MdLock />
-              Confirm
+              <MdSaveAs className="mt-px size-5" />
+              Confirm & Write
             </button>
           </div>
         </div>
@@ -351,7 +356,7 @@ export default function PAWSCheckStep({
       />
       <TooltipPopover
         handle={ignoreHandle}
-        content={"This part is being ignored"}
+        content={"This part is being ignored because it is not marked as ready"}
       />
     </Tooltip.Provider>
   );

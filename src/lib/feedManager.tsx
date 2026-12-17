@@ -194,7 +194,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
                 "lastUpdated",
                 ">",
                 sortedUpdateTimes.length === 0
-                  ? 0
+                  ? new Date(0)
                   : sortedUpdateTimes[sortedUpdateTimes.length - 1],
               ),
             ),
