@@ -25,7 +25,7 @@ export default function LiveFeedSettingsFormCombobox<Value>({
         <Combobox.InputGroup
           className={
             "flex h-8 w-[16rem] items-center justify-between gap-3 pl-2 pr-1 py-1.5 text-sm border border-gray-800 rounded text-white select-none \
-           hover:not-data-disabled:bg-neutral-800 \
+           hover:not-data-disabled:bg-gray-800 \
            active:not-data-disabled:bg-blue-500/30 active:not-data-disabled:border-blue-500 \
            data-pressed:bg-blue-500/30 data-pressed:border-blue-500 \
            data-disabled:border-gray-400 data-disabled:text-gray-400 \

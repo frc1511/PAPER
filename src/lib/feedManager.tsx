@@ -1,3 +1,4 @@
+import type { FirebaseError } from "firebase/app";
 import { query, where } from "firebase/firestore";
 import { produce } from "immer";
 import { createContext, type ReactNode, useCallback, useState } from "react";
@@ -35,6 +36,8 @@ export const FeedManager = createContext(providerlessContext);
 
 export function FeedManagerProvider({ children }: { children: ReactNode }) {
   const [feeds_, setFeeds_] = useState<typeof providerlessContext.feeds>({});
+  const [preConditionFailure, setPreConditionFailureActive] =
+    useState<FirebaseError>();
 
   function setFeed(fid: string, feed: Partial<Feed>) {
     //@ts-expect-error
@@ -58,7 +61,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     const feedId = visual.feedID;
     if (!feedId) return;
 
-    // Dependent Feeds
+    // MARK: Dependent Feed
     if (visual.hookFeed) {
       const feedProto: Feed = {
         name: visual.name,
@@ -72,23 +75,29 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
         hookLinked: false,
       };
 
+      // Exists as a feed in feeds already
       if (Object.keys(feeds_).includes(feedId)) {
         const feed = feeds_[feedId];
-        if (!feed.isDependent) return; // Shouldn't be possible...
+        if (!feed.isDependent) return; // Typecheck; Shouldn't be possible...
         if (feed.isAcquiring || feed.available || feed.hookLinked) return; // Already set
-        // Hook not linked at this point
+        // Hook not linked at this point but it exists
       }
 
       setFeeds_(
         produce((draft) => {
+          // Partent feed for this depedent feed exists
           if (Object.keys(draft).includes(feedProto.hookFeedId)) {
-            if (draft[feedProto.hookFeedId].isDependent) return;
+            console.log("Slave found master feed");
+            if (draft[feedProto.hookFeedId].isDependent) return; // Typecheck
+            // Add depndent feed to the parent feed
             //@ts-expect-error
             draft[feedProto.hookFeedId].hooks = [
               //@ts-expect-error
               ...draft[feedProto.hookFeedId].hooks,
               feedId,
             ];
+
+            // Sync the dependent feed with the parent feed
             draft[feedId] = {
               ...feedProto,
               data: draft[feedProto.hookFeedId].data.filter(
@@ -98,18 +107,24 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
               isAcquiring: draft[feedProto.hookFeedId].isAcquiring,
               hookLinked: true,
             };
-            return;
+            return; // Found it so stop
           }
-          draft[feedId] = { ...feedProto };
+          // Didn't find it so store it
+          draft[feedId] = { ...feedProto, isAcquiring: true };
         }),
       );
       return;
     }
 
+    // MARK: Not dependent feed
+
+    // Feed exists
     if (Object.keys(feeds_).includes(feedId)) {
       if (feeds_[feedId].isAcquiring || feeds_[feedId].available) return;
-      setFeed(feedId, { isAcquiring: true });
+      console.log("Resuming master aquisition");
+      setFeed(feedId, { ...feeds_[feedId], isAcquiring: true });
     } else {
+      console.log("Master blank registered");
       setFeed(feedId, {
         name: visual.name,
         data: [],
@@ -125,6 +140,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     }
 
     const data = (await GetCachedFeed(visual.collectionRef)).filter((v) => !!v);
+    console.log("Master fetched feeds");
 
     setFeeds_(
       produce((draft) => {
@@ -132,31 +148,32 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
         draft[feedId].available = true;
         draft[feedId].isAcquiring = false;
 
-        const feedCopy = draft[feedId];
-        if (!feedCopy.isDependent) {
+        if (!draft[feedId].isDependent) {
           // Check for feeds that link to this one but haven't been registered yet
           Object.entries(draft).forEach(([hookId, feed]) => {
             if (feed.isDependent) {
               if (
-                !feed.hookLinked &&
-                feed.hookFeedId === hookId &&
+                feed.hookFeedId === feedId &&
                 !draft[feedId].isDependent &&
-                draft[hookId].isDependent
+                feed.isDependent
               ) {
-                // These last two terms are just for type checking, they should already be true
+                // These last two terms (in the if) are just for type checking, they should already be true
+                console.log("Master found hook not linked");
                 draft[feedId].hooks = [...draft[feedId].hooks, hookId];
                 draft[hookId] = {
-                  ...draft[hookId],
-                  data: draft[hookId].data.filter(draft[hookId].hookCondition),
-                  available: draft[hookId].available,
-                  isAcquiring: draft[hookId].isAcquiring,
+                  ...feed,
+                  data: feed.data.filter(feed.hookCondition),
+                  available: feed.available,
+                  isAcquiring: feed.isAcquiring,
                   hookLinked: true,
                 };
               }
             }
           });
 
-          feedCopy.hooks.forEach((hookId) => {
+          console.log("Hooks:", draft[feedId].hooks.length);
+
+          draft[feedId].hooks.forEach((hookId) => {
             if (!draft[hookId].isDependent) return;
             draft[hookId].data = draft[feedId].data.filter(
               draft[hookId].hookCondition,
@@ -165,61 +182,58 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
             draft[hookId].isAcquiring = false;
           });
 
-          return;
-        }
-
-        const sortedUpdateTimes = data
-          .map((value) => value.raw.lastUpdated)
-          .sort();
-        if (!draft[feedId].isDependent) {
+          const sortedUpdateTimes = data
+            .map((value) => value.raw.lastUpdated)
+            .sort();
           draft[feedId].docsFromCache = sortedUpdateTimes.length;
-        }
 
-        draft[feedId].unsubscribe = subscribe(
-          query(
-            visual.collectionRef,
-            where(
-              "lastUpdated",
-              ">",
-              sortedUpdateTimes.length === 0
-                ? 0
-                : sortedUpdateTimes[sortedUpdateTimes.length - 1],
+          draft[feedId].unsubscribe = subscribe(
+            query(
+              visual.collectionRef,
+              where(
+                "lastUpdated",
+                ">",
+                sortedUpdateTimes.length === 0
+                  ? new Date(0)
+                  : sortedUpdateTimes[sortedUpdateTimes.length - 1],
+              ),
             ),
-          ),
-          (newTask, del) => {
-            setFeeds_(
-              produce((draft) => {
-                console.log("Ingested doc");
-                function dealWithTask(draftFeedId: string) {
-                  const index = draft[draftFeedId].data.findIndex(
-                    (task) => task.id === newTask.id,
-                  );
-                  if (del) {
-                    draft[draftFeedId].data.splice(index, 1);
-                    return;
-                  }
-                  if (index === -1) {
-                    draft[draftFeedId].data.push(newTask);
-                  } else {
-                    // Aksually this is a update not a new task
-                    draft[draftFeedId].data[index] = newTask;
-                  }
-                }
-                dealWithTask(feedId);
-
-                const feedCopy = draft[feedId];
-                if (!feedCopy.isDependent) {
-                  feedCopy.hooks.forEach((hookId) => {
-                    if (!draft[hookId].isDependent) return;
-                    if (draft[hookId].hookCondition(newTask)) {
-                      dealWithTask(hookId);
+            (newTask, del) => {
+              setFeeds_(
+                produce((draft) => {
+                  console.log("Ingested doc");
+                  function dealWithTask(draftFeedId: string) {
+                    const index = draft[draftFeedId].data.findIndex(
+                      (task) => task.id === newTask.id,
+                    );
+                    if (del) {
+                      draft[draftFeedId].data.splice(index, 1);
+                      return;
                     }
-                  });
-                }
-              }),
-            );
-          },
-        );
+                    if (index === -1) {
+                      draft[draftFeedId].data.push(newTask);
+                    } else {
+                      // Aksually this is a update not a new task
+                      draft[draftFeedId].data[index] = newTask;
+                    }
+                  }
+                  dealWithTask(feedId);
+
+                  const feedCopy = draft[feedId];
+                  if (!feedCopy.isDependent) {
+                    feedCopy.hooks.forEach((hookId) => {
+                      if (!draft[hookId].isDependent) return;
+                      if (draft[hookId].hookCondition(newTask)) {
+                        dealWithTask(hookId);
+                      }
+                    });
+                  }
+                }),
+              );
+            },
+            (e) => setPreConditionFailureActive(e),
+          );
+        }
       }),
     );
   }
@@ -232,6 +246,14 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
         getOrDefault: getOrDefault,
       }}
     >
+      {preConditionFailure && (
+        <p className="bg-red-500 p-5 wrap-break-word">
+          [{preConditionFailure.code}] {preConditionFailure.message}
+          <br />
+          <br />
+          Please call the PAPER manager to perminatly fix this error.
+        </p>
+      )}
       {children}
     </FeedManager>
   );

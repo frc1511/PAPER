@@ -1,3 +1,5 @@
+import { USD } from "./unifiedStaticData";
+
 export function getKeyByValue(value: unknown, object: object) {
   return Object.keys(object).find(
     (key) => object[key as keyof typeof object] === value,
@@ -30,16 +32,29 @@ export function toTitleCase(str: string) {
   );
 }
 
+export function firstCaps(str: string) {
+  return str.charAt(0).toUpperCase() + str.substring(1);
+}
+
 export function crackPartPrefix(partNumber: number) {
   const pid = partNumber & 0b0000111111111111;
   const subsystem = (partNumber & 0b1111000000000000) >> 12;
+
   return [subsystem, pid];
 }
 
 export function fusePartPrefix(subsystem: number, pid: number) {
   let partNumber = pid;
   partNumber |= subsystem << 12;
-  console.log(partNumber);
 
   return partNumber;
+}
+
+export function subteamStringIndexDoesntExist(subteamIdStr?: string) {
+  return (
+    !subteamIdStr ||
+    Number.isNaN(Number(subteamIdStr)) ||
+    Number(subteamIdStr) < 0 ||
+    !Object.keys(USD.subteamMapping).includes(subteamIdStr)
+  );
 }
