@@ -1,3 +1,4 @@
+import { TaskStatus } from "../networking/types";
 import { USD } from "../unifiedStaticData";
 import { crackPartPrefix, fusePartPrefix } from "../util";
 import {
@@ -16,7 +17,7 @@ const dateIngestedHeader = /Date.*Ingested|Added.*PAPER/gim;
 const lastStatusHeader =
   /Manufacturing Status|Fabrication Status|PAPER Status|Latest Status|Last Status/gim;
 const ownerHeader = /Fabricator|Owner|Worker/gim;
-const completeHeader = /Finished|Part Complete[^A-Za-z]/gim;
+const completeHeader = /Finished|Part Complete/gim;
 const qtyRobotHeader = /Quantity per Robot|Robot Qty/gim;
 const qtySpareHeader = /Spares per Robot|Spares Needed/gim;
 
@@ -318,10 +319,45 @@ export function PAWSExcelInterpret(raw: string) {
   return { data, rawTableData };
 }
 
+const smallFormat: Intl.DateTimeFormatOptions = {
+  year: "2-digit",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: undefined,
+};
+
 export function PAWSExcelGenerator(
-  _parsedData: PAWSParsedData | null,
-  _finalData: PAWSFinalData[],
+  origionalExcelData: PAWSParsedData | null,
+  finalData: PAWSFinalData[],
 ) {
-  // Something something generate excel data, that's the next commit
-  return "Hi";
+  if (!origionalExcelData)
+    return "OrigionalExcelData was null, your parts were likely added regardless (you'd've recevied an error on the previous page)";
+
+  const headerIndicies = Object.values(origionalExcelData.namedHederIndicies);
+  const firstColumnIndex = Math.min(...headerIndicies);
+  const lastColumnIndex = Math.max(...headerIndicies);
+
+  const rows = origionalExcelData.allData.map((parsedRow) =>
+    parsedRow.slice(
+      firstColumnIndex,
+      lastColumnIndex === parsedRow.length ? undefined : lastColumnIndex + 1,
+    ),
+  );
+  console.log(origionalExcelData.allData, rows);
+
+  // biome-ignore format: Readability
+  finalData.forEach((data) => {
+    const rowIndex = data.PAWSData.row - 1; // Undo the +1 offset we add for the UI
+    const lastDate = rows[rowIndex][origionalExcelData.namedHederIndicies.ingestDate - firstColumnIndex];
+    rows[rowIndex][origionalExcelData.namedHederIndicies.ingestDate - firstColumnIndex] = lastDate === "" ? new Date().toLocaleString(undefined, smallFormat) : lastDate;
+    rows[rowIndex][origionalExcelData.namedHederIndicies.owner      - firstColumnIndex] = data.part.owner;
+    rows[rowIndex][origionalExcelData.namedHederIndicies.status     - firstColumnIndex] = data.part.status;
+    rows[rowIndex][origionalExcelData.namedHederIndicies.complete   - firstColumnIndex] = data.part.raw.status === TaskStatus.Done ? "Done" : "";
+  });
+
+  const excelData = rows.map((row) => row.join("\t")).join("\n");
+
+  return excelData;
 }

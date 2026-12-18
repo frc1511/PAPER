@@ -255,7 +255,7 @@ export default function PAWSSyncStep({
           // biome-ignore lint/suspicious/noFallthroughSwitchClause: Fall thrrough does what is intended
           case "create":
             alert(
-              "Part creation from checkup part is currently unsupported contact; if you're seeing this in production, let a dev know",
+              "Part creation from checkup part is currently unsupported; if you're seeing this in production, let a dev know",
             ); // TODO
           case "dropMod":
             partDataForRemote.splice(partDataIndex, 1);

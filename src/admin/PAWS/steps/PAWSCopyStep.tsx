@@ -26,18 +26,36 @@ export default function PAWSCopyStep({
                             border-gray-800 bg-gray-900 \
                             focus:z-1 focus:outline-none focus:border-blue-500 focus:bg-blue-500/30 resize-none rounded"
                 value={PAWSExcelGenerator(rawTableData, finalData)}
+                onClick={(e) => {
+                  e.currentTarget.select();
+                  navigator.clipboard.writeText(e.currentTarget.textContent);
+                }}
                 readOnly
               />
             </div>
             <div className="flex-1">
               <h6 className="text-xl font-bold">How to Paste</h6>
+              <p>
+                In the excel sheet, a few columns were reserved for PAPER. They
+                should be marked as [AUTOMATIC]. Select the columns starting
+                from the first column marked as [AUTOMATIC] until the last one
+                marked [AUTOMATIC], including all columns in-between regardless
+                if thery are marked as [AUTOMATIC] or not. Make sure to select
+                the ENTIRE column: depress the left mouse button over the first
+                column letter that has the header cell with [AUTOMATIC] in it
+                and slide your cursor to the right and release over the last
+                column letter with [AUTOMATIC] in its header row.
+                <span className="block bg-gray-800 py-1 px-2 w-fit mt-2 rounded">
+                  Animation to come soon
+                </span>
+              </p>
             </div>
           </div>
           <div className="flex-1 flex flex-col gap-3 overflow-y-auto border-t border-t-gray-800">
             <h5 className="text-lg font-semibold flex justify-between mt-3">
               Receipt
             </h5>
-            <div className="grid grid-cols-[9ch_9ch_minmax(0,1fr)_12ch_9ch_minmax(0,1fr)] border border-gray-700 rounded">
+            <div className="grid grid-cols-[9ch_9ch_minmax(0,1fr)_12ch_6ch_minmax(0,1fr)] border border-gray-700 rounded">
               <div className="border border-gray-700 px-2 py-1 flex items-center justify-between font-bold bg-gray-800">
                 Row
               </div>
@@ -51,7 +69,7 @@ export default function PAWSCopyStep({
                 Action
               </div>
               <div className="border border-gray-700 px-2 py-1 flex items-center justify-between font-bold bg-gray-800">
-                Quantity
+                Qty
               </div>
               <div className="border border-gray-700 px-2 py-1 flex items-center justify-between font-bold bg-gray-800">
                 Due
