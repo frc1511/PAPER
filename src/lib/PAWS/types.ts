@@ -1,3 +1,5 @@
+import type { Task } from "../networking/types";
+
 export class PAWSExcelInterpError extends Error {
   constructor(msg: string) {
     super(msg);
@@ -48,3 +50,19 @@ export type PAWSData = {
       reason: string;
     }
 );
+
+export type PAWSFinalData = {
+  // After sync checkup data / didSucceed
+  part: Task;
+  PAWSData: PAWSPart;
+};
+
+export type PAWSRawTableData = {
+  allData: string[][];
+  namedHederIndicies: {
+    ingestDate: number;
+    status: number;
+    owner: number;
+    complete: number;
+  };
+};

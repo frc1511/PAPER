@@ -1,6 +1,11 @@
 import { USD } from "../unifiedStaticData";
 import { crackPartPrefix, fusePartPrefix } from "../util";
-import { type PAWSData, PAWSExcelInterpError } from "./types";
+import {
+  type PAWSData,
+  PAWSExcelInterpError,
+  type PAWSFinalData,
+  type PAWSRawTableData as PAWSParsedData,
+} from "./types";
 
 const headerMarker = /^\$\$PAPER.HEADER\$\$$/gim;
 const nameHeader = /Description|Name$/gim;
@@ -137,6 +142,9 @@ export function PAWSExcelInterpret(raw: string) {
     spareQtyHeaderIndex,
     PAPERReadyHeaderIndex,
     ingestDateHeaderIndex,
+    statusHeaderIndex,
+    ownerHeaderIndex,
+    completeHeaderIndex,
   } = parseHeaderRow(headerRows[0]);
 
   const data: PAWSData[] = [];
@@ -296,5 +304,24 @@ export function PAWSExcelInterpret(raw: string) {
   });
 
   console.log("Finished interpreting rows");
-  return data;
+
+  const rawTableData: PAWSParsedData = {
+    allData: allData,
+    namedHederIndicies: {
+      ingestDate: ingestDateHeaderIndex,
+      status: statusHeaderIndex,
+      owner: ownerHeaderIndex,
+      complete: completeHeaderIndex,
+    },
+  };
+
+  return { data, rawTableData };
+}
+
+export function PAWSExcelGenerator(
+  _parsedData: PAWSParsedData | null,
+  _finalData: PAWSFinalData[],
+) {
+  // Something something generate excel data, that's the next commit
+  return "Hi";
 }

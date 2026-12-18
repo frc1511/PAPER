@@ -1,6 +1,10 @@
 import { Tabs } from "@base-ui/react/tabs";
 import { useState } from "react";
-import type { PAWSData } from "../../lib/PAWS/types";
+import type {
+  PAWSData,
+  PAWSFinalData,
+  PAWSRawTableData,
+} from "../../lib/PAWS/types";
 import PAWSCheckStep from "./steps/PAWSCheckStep";
 import PAWSCopyStep from "./steps/PAWSCopyStep";
 import PAWSPasteStep from "./steps/PAWSPasteStep";
@@ -8,8 +12,12 @@ import PAWSSyncStep from "./steps/PAWSSyncStep";
 
 export default function PAWSTabs() {
   const [modifications, setModifications] = useState<PAWSData[] | null>(null);
+  const [rawTableData, setRawTableData] = useState<PAWSRawTableData | null>(
+    null,
+  );
   const [hasBlessing, setBlessing] = useState<boolean>(false); // Blessing to set the worker service in motion
   const [tab, setTab] = useState<number>(0);
+  const [finalData, setFinalData] = useState<PAWSFinalData[] | null>(null);
 
   return (
     <Tabs.Root
@@ -34,7 +42,7 @@ export default function PAWSTabs() {
         <Tabs.Tab
           className={tabClassName}
           value={3}
-          disabled={!modifications || !hasBlessing}
+          disabled={!modifications || !hasBlessing || !finalData}
         >
           Copy
         </Tabs.Tab>
@@ -42,7 +50,11 @@ export default function PAWSTabs() {
       </Tabs.List>
       <div className="relative grid h-full w-full grid-cols-1 overflow-hidden border bg-gray-900 border-gray-800 rounded-b">
         <Tabs.Panel className={panelClassName} value={0}>
-          <PAWSPasteStep setModifications={setModifications} setTab={setTab} />
+          <PAWSPasteStep
+            setModifications={setModifications}
+            setTab={setTab}
+            setRawTableData={setRawTableData}
+          />
         </Tabs.Panel>
         <Tabs.Panel className={panelClassName} value={1}>
           <PAWSCheckStep
@@ -56,10 +68,14 @@ export default function PAWSTabs() {
             modifications={modifications ?? []}
             blessed={hasBlessing}
             setTab={setTab}
+            setFinalData={setFinalData}
           />
         </Tabs.Panel>
         <Tabs.Panel className={panelClassName} value={3} keepMounted>
-          <PAWSCopyStep />
+          <PAWSCopyStep
+            finalData={finalData ?? []}
+            rawTableData={rawTableData}
+          />
         </Tabs.Panel>
       </div>
     </Tabs.Root>

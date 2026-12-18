@@ -1,13 +1,15 @@
 import { type Dispatch, useState } from "react";
 import { PAWSExcelInterpret } from "../../../lib/PAWS/PAWSExcelInterpreter";
-import type { PAWSData } from "../../../lib/PAWS/types";
+import type { PAWSData, PAWSRawTableData } from "../../../lib/PAWS/types";
 
 export default function PAWSPasteStep({
   setModifications,
   setTab,
+  setRawTableData,
 }: {
   setModifications: Dispatch<React.SetStateAction<PAWSData[] | null>>;
   setTab: Dispatch<React.SetStateAction<number>>;
+  setRawTableData: Dispatch<React.SetStateAction<PAWSRawTableData | null>>;
 }) {
   const [err, setErr] = useState<Error>();
   return (
@@ -25,9 +27,12 @@ export default function PAWSPasteStep({
             onChange={(e) => {
               try {
                 setModifications(null);
-                const mods = PAWSExcelInterpret(e.target.value);
+                const { data, rawTableData } = PAWSExcelInterpret(
+                  e.target.value,
+                );
                 setErr(undefined);
-                setModifications(mods);
+                setModifications(data);
+                setRawTableData(rawTableData);
                 setTab(1);
               } catch (e: unknown) {
                 if (e instanceof Error) setErr(e);
