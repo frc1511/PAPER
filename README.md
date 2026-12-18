@@ -43,3 +43,7 @@ Commits should follow the style provided by [Conventional Commits](https://gist.
 ### AI Disclosure
 
 AI is/was used in the making of this project purely for creating tests, suggesting code design, and fixing particularly tricky bugs. No AI generated code is/was commited without a human reading every character and understanding its implications. This is the expectation for all future commits.
+
+### Deployment
+
+Cloudflare is used for deploying code. You can run it using `cf`, check the documentation as it applies to you. The cloudflare.config.ts assumes that a paper project exists under your cloudflare account (you'll have to create one). `cf deploy` will deploy the changes after you login: `cf auth login`. If its your first time you'll create your project in the CLI, make sure to register a workers subdomain and call it something like `paper1511`. You'll also need to add the subdomain to the authorized domains in authentication inside of firebase

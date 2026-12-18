@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import packageConfig from "./package.json" with { type: "json" };
+import { cloudflare } from "@cloudflare/vite-plugin";
 
 const configFile = existsSync(resolve("config.local.ts"))
   ? resolve("config.local.ts")
@@ -80,6 +81,7 @@ export default defineConfig({
         ],
       },
     }),
+    cloudflare({ viteEnvironment: { name: "worker" } }),
   ],
   define: {
     __BUILD_TIME__: JSON.stringify(Date.now()),
