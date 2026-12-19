@@ -8,7 +8,6 @@ import NavbarWrapper from "./NavbarWrapper";
 import "./font.ts";
 
 import { registerSW } from "virtual:pwa-register";
-import Account from "./Account.tsx";
 import Admin from "./admin/Admin.tsx";
 import AdminCoordination from "./admin/AdminCoordination.tsx";
 import AdminCoordinationGate from "./admin/AdminCoordinationGate.tsx";
@@ -18,7 +17,10 @@ import DeviceAuth from "./admin/DeviceAuth.tsx";
 import SINNCTManagement from "./admin/SINNCT_management.tsx";
 import UnifiedStaticDataCreator from "./admin/USD_Creator.tsx";
 import AdminWorkload from "./admin/Workload.tsx";
+import Account from "./auth/Account.tsx";
+import AuthGate from "./auth/AuthGate.tsx";
 import AuthWrapper from "./auth/AuthWrapper.tsx";
+import SignIn from "./auth/SignIn.tsx";
 import FullUpdate from "./FullUpdate.tsx";
 import { FeedManagerProvider } from "./lib/feedManager.tsx";
 import { isValidated } from "./lib/networking/firebase.ts";
@@ -53,73 +55,76 @@ createRoot(document.getElementById("root")!).render(
             <HashRouter>
               <Routes>
                 <Route path="*" element={<NotFound />} />
-                <Route
-                  path="admin/Coordination"
-                  element={<AdminCoordinationGate />}
-                >
-                  <Route path="" element={<AdminCoordination />} />
-                  <Route path="Global">
-                    <Route
-                      path=""
-                      element={<Navigate to="/admin/Coordination" />}
-                    />
-                    <Route path="Intigration" element={<div />} />
-                  </Route>
-                  <Route path="Subteam">
-                    <Route
-                      path=""
-                      element={<Navigate to="/admin/Coordination" />}
-                    />
-                    <Route
-                      path=":subteamIdStr"
-                      element={<AdminCoordinationSubteam />}
-                    />
-                  </Route>
-                </Route>
-                <Route path="/admin" element={<AdminGate />}>
-                  <Route path="" element={<Admin />} />
-                  <Route
-                    path="Coordination/Global/Workload"
-                    element={<AdminWorkload />}
-                  />
-                  <Route path="SysAdmin">
-                    <Route path="" element={<Navigate to="/admin" />} />
-                    <Route path="Users">
-                      <Route path="" element={<Navigate to="/admin" />} />
-                      <Route path="Device_Auth" element={<DeviceAuth />} />
-                    </Route>
-                    <Route path="Schema_Configuration">
-                      <Route path="" element={<Navigate to="/admin" />} />
-                      <Route
-                        path="USD_Creator"
-                        element={<UnifiedStaticDataCreator />}
-                      />
-                      <Route
-                        path="SINNCT_Management"
-                        element={<SINNCTManagement />}
-                      />
-                    </Route>
-                  </Route>
-                </Route>
-                <Route element={<NavbarWrapper />}>
-                  <Route path="/addTask" element={<TaskAdder />} />
-                  <Route path="/account" element={<Account />} />
-                  <Route path="/update" element={<QuickUpdate />} />
-                  <Route path="/fullUpdate" element={<FullUpdate />} />
-                  <Route
-                    path="/USD_Patcher"
-                    element={<UnifiedStaticDataUpdater />}
-                  />
-                </Route>
                 <Route path="/" element={<Home />} />
-                <Route path="/livefeed" element={<LiveFeedGate />} />
-                <Route path="/tablet" element={<TabletGateway />}>
-                  <Route path="login" element={<TabletLogin />} />
-                  <Route path="home" element={<TabletHome />} />
-                  <Route path="actions">
-                    <Route path="claim" element={<TabletClaim />} />
-                    <Route path="status" element={<TabletStatusChange />} />
-                    <Route path="browse" element={<TabletBrowse />} />
+                <Route path="/signin" element={<SignIn />} />
+                <Route element={<AuthGate />}>
+                  <Route
+                    path="admin/Coordination"
+                    element={<AdminCoordinationGate />}
+                  >
+                    <Route path="" element={<AdminCoordination />} />
+                    <Route path="Global">
+                      <Route
+                        path=""
+                        element={<Navigate to="/admin/Coordination" />}
+                      />
+                      <Route path="Intigration" element={<div />} />
+                    </Route>
+                    <Route path="Subteam">
+                      <Route
+                        path=""
+                        element={<Navigate to="/admin/Coordination" />}
+                      />
+                      <Route
+                        path=":subteamIdStr"
+                        element={<AdminCoordinationSubteam />}
+                      />
+                    </Route>
+                  </Route>
+                  <Route path="/admin" element={<AdminGate />}>
+                    <Route path="" element={<Admin />} />
+                    <Route
+                      path="Coordination/Global/Workload"
+                      element={<AdminWorkload />}
+                    />
+                    <Route path="SysAdmin">
+                      <Route path="" element={<Navigate to="/admin" />} />
+                      <Route path="Users">
+                        <Route path="" element={<Navigate to="/admin" />} />
+                        <Route path="Device_Auth" element={<DeviceAuth />} />
+                      </Route>
+                      <Route path="Schema_Configuration">
+                        <Route path="" element={<Navigate to="/admin" />} />
+                        <Route
+                          path="USD_Creator"
+                          element={<UnifiedStaticDataCreator />}
+                        />
+                        <Route
+                          path="SINNCT_Management"
+                          element={<SINNCTManagement />}
+                        />
+                      </Route>
+                    </Route>
+                  </Route>
+                  <Route element={<NavbarWrapper />}>
+                    <Route path="/addTask" element={<TaskAdder />} />
+                    <Route path="/account" element={<Account />} />
+                    <Route path="/update" element={<QuickUpdate />} />
+                    <Route path="/fullUpdate" element={<FullUpdate />} />
+                    <Route
+                      path="/USD_Patcher"
+                      element={<UnifiedStaticDataUpdater />}
+                    />
+                  </Route>
+                  <Route path="/livefeed" element={<LiveFeedGate />} />
+                  <Route path="/tablet" element={<TabletGateway />}>
+                    <Route path="login" element={<TabletLogin />} />
+                    <Route path="home" element={<TabletHome />} />
+                    <Route path="actions">
+                      <Route path="claim" element={<TabletClaim />} />
+                      <Route path="status" element={<TabletStatusChange />} />
+                      <Route path="browse" element={<TabletBrowse />} />
+                    </Route>
                   </Route>
                 </Route>
               </Routes>

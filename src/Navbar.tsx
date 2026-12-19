@@ -26,40 +26,44 @@ export default function Navbar({ className }: { className?: string }) {
           <h6 className="hidden md:block">PAPER</h6>
         </Link>
       </div>
+      {auth.user && (
+        <>
+          <Link
+            to={"/addTask"}
+            className="inline-flex justify-center items-center gap-1 h-6"
+          >
+            <MdAdd size={24} />
+            Add Task
+          </Link>
+          <Link
+            to={"/livefeed"}
+            className="inline-flex justify-center items-center gap-1 h-6"
+          >
+            <MdLiveTv size={24} />
+            Live
+          </Link>
+          <Link
+            to={"/tablet/login"}
+            className="inline-flex justify-center items-center gap-1 h-6"
+          >
+            <MdTablet size={24} />
+            Tablet
+          </Link>
+          <Link
+            to={"/update"}
+            className="inline-flex justify-end items-center gap-1 h-6"
+          >
+            <MdUpdate size={24} />
+            Update
+          </Link>
+        </>
+      )}
       <Link
-        to={"/addTask"}
-        className="inline-flex justify-center items-center gap-1 h-6"
-      >
-        <MdAdd size={24} />
-        Add Task
-      </Link>
-      <Link
-        to={"/livefeed"}
-        className="inline-flex justify-center items-center gap-1 h-6"
-      >
-        <MdLiveTv size={24} />
-        Live
-      </Link>
-      <Link
-        to={"/tablet/login"}
-        className="inline-flex justify-center items-center gap-1 h-6"
-      >
-        <MdTablet size={24} />
-        Tablet
-      </Link>
-      <Link
-        to={"/update"}
-        className="inline-flex justify-end items-center gap-1 h-6"
-      >
-        <MdUpdate size={24} />
-        Update
-      </Link>
-      <Link
-        to={"/account"}
+        to={auth.user ? "account" : "signin"}
         className="inline-flex justify-end items-center gap-1 h-6"
       >
         <MdOutlineAccountCircle size={24} />
-        {auth.user ? auth.user.displayName : "Account"}
+        {auth.user ? auth.user.displayName : "Sign In"}
       </Link>
     </nav>
   );

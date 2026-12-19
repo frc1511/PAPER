@@ -44,7 +44,7 @@ export default function AdminCoordinationFeed({
   return (
     <div
       className="rounded bg-gray-900 shadow-[8px_8px_0px] shadow-gray-950/40 inline-flex flex-col overflow-hidden w-full h-full"
-      style={{ fontFamily: "JetBrains Mono" }}
+      style={{ fontFamily: "JetBrains Mono, monospace" }}
     >
       <div className="flex-1 relative overflow-hidden">
         {(!feed && (

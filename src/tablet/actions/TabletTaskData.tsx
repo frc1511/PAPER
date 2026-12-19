@@ -13,7 +13,9 @@ export default function TabletTaskData({
     <div>
       <h1 className="text-7xl font-bold mb-3">
         {isConfirm ? "Comfirm " : "Part "}
-        <span style={{ fontFamily: "JetBrains Mono" }}>{task.pid}</span>
+        <span style={{ fontFamily: "JetBrains Mono, monospace" }}>
+          {task.pid}
+        </span>
       </h1>
       {isConfirm && (
         <p className="text-3xl text-gray-500 mb-3">
@@ -38,7 +40,7 @@ export default function TabletTaskData({
                 "bg-gray-500/40",
                 task.raw.status === TaskStatus.Outdated,
               )}
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.status}
             </td>
@@ -47,7 +49,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Name</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.name}
             </td>
@@ -56,7 +58,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Machine</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.machine}
             </td>
@@ -65,7 +67,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Subteam</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.subteam}
             </td>
@@ -74,7 +76,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Priority</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.priority}
             </td>
@@ -83,7 +85,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Qty</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.qty}
             </td>
@@ -92,7 +94,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Due</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {LocaleTime(task.due)}
             </td>
@@ -101,7 +103,7 @@ export default function TabletTaskData({
             <td className="border border-gray-700 p-2">Owner</td>
             <td
               className="border border-gray-700 p-2"
-              style={{ fontFamily: "JetBrains Mono" }}
+              style={{ fontFamily: "JetBrains Mono, monospace" }}
             >
               {task.owner}
             </td>

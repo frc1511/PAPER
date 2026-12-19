@@ -53,7 +53,7 @@ export default function BigNumpad({
         "aspect-6/8 w-130",
         usePartPrefix,
       )}
-      style={{ fontFamily: "JetBrains Mono" }}
+      style={{ fontFamily: "JetBrains Mono, monospace" }}
     >
       <input
         className={cnw(

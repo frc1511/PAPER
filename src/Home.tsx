@@ -16,11 +16,7 @@ export default function Home() {
           <h1 className="text-4xl font-bold">PAPER</h1>
           <h6>Parts And Production Electronic Resource</h6>
         </div>
-        <div className="text-xs text-gray-500 flex flex-col md:flex-row gap-3 justify-between">
-          <p>
-            Use the navigation bar to enter the shop feed or add to part
-            requests
-          </p>
+        <div className="text-xs text-gray-500 flex flex-col md:flex-row gap-3 justify-end">
           <p className="flex items-center gap-0.5">
             <MdCopyright />
             FRC 1511 - Rolling Thunder

@@ -44,7 +44,7 @@ export default function LiveFeed({
   return (
     <div
       className="rounded border border-gray-700 bg-gray-800 py-5 px-4 shadow-[8px_8px_0px] shadow-gray-950/40 inline-flex flex-col overflow-hidden w-full h-full"
-      style={{ fontFamily: "JetBrains Mono" }}
+      style={{ fontFamily: "JetBrains Mono, monospace" }}
     >
       <h4 className="text-lg lg:text-3xl font-bold">{feedSettings.name}</h4>
       <div className="flex-1 relative overflow-hidden mt-3">

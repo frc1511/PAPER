@@ -1,15 +1,13 @@
 import { useContext } from "react";
 import { MdCheckCircle, MdClose } from "react-icons/md";
 import { Link } from "react-router";
-import { AuthContext } from "./auth/AuthWrapper";
-import DeviceQR from "./auth/DeviceQR";
-import { fingerprint } from "./auth/Fingerprinting";
-import Logout from "./auth/Logout";
-import ReloadData from "./auth/ReloadData";
-import SignIn from "./auth/SignIn";
-import { cnw } from "./lib/tailwindUtil";
-import { USD, USDUsingStoredConfig } from "./lib/unifiedStaticData";
-import { obfuscate } from "./liveFeed/LiveFeedVersion";
+import { cnw } from "../lib/tailwindUtil";
+import { USD, USDUsingStoredConfig } from "../lib/unifiedStaticData";
+import { obfuscate } from "../liveFeed/LiveFeedVersion";
+import { AuthContext } from "./AuthWrapper";
+import DeviceQR from "./DeviceQR";
+import { fingerprint } from "./Fingerprinting";
+import Logout from "./Logout";
 
 export default function Account() {
   const auth = useContext(AuthContext);
@@ -61,9 +59,7 @@ export default function Account() {
           I can't be bothered to make 3 different pages for a proper login flow,
           you figure it out
         </p>
-        <SignIn />
         <Logout />
-        <ReloadData />
         <div className="inline-flex">
           <Link
             to="/USD_Patcher"
