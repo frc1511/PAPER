@@ -1,25 +1,11 @@
-import { TaskStatus } from "../networking/types";
 import { USD } from "../unifiedStaticData";
 import { crackPartPrefix, fusePartPrefix } from "../util";
+import { headerIndicies, headerMarker } from "./PAWSconstants";
 import {
   type PAWSData,
   PAWSExcelInterpError,
-  type PAWSFinalData,
   type PAWSRawTableData as PAWSParsedData,
 } from "./types";
-
-const headerMarker = /^\$\$PAPER.HEADER\$\$$/gim;
-const nameHeader = /Description|Name$/gim;
-const partHeader = /Part No|Part #|Part Number/gim;
-const processHeader = /Manufacturing Process|Part Manufacturer/gim;
-const PAPERReadyHeader = /PAPER Ready|Ready for Paper/gim;
-const dateIngestedHeader = /Date.*Ingested|Added.*PAPER/gim;
-const lastStatusHeader =
-  /Manufacturing Status|Fabrication Status|PAPER Status|Latest Status|Last Status/gim;
-const ownerHeader = /Fabricator|Owner|Worker/gim;
-const completeHeader = /Finished|Part Complete/gim;
-const qtyRobotHeader = /Quantity per Robot|Robot Qty/gim;
-const qtySpareHeader = /Spares per Robot|Spares Needed/gim;
 
 function findHeader(
   headerRow: string[],
@@ -43,32 +29,13 @@ function findHeader(
   return possibleHeaders[0] as number;
 }
 
-// biome-ignore format: Looks better this way
-function parseHeaderRow(headerRow: string[]) {
-  // TODO: Make this a object and just iter over entries w/ regex
-  const partHeaderIndex       = findHeader(headerRow, "Part Number", partHeader);
-  const nameHeaderIndex       = findHeader(headerRow, "Part Name", nameHeader);
-  const processHeaderIndex    = findHeader(headerRow, "Manufacturing Process", processHeader);
-  const robotQtyHeaderIndex   = findHeader(headerRow, "QTY per Robot", qtyRobotHeader);
-  const spareQtyHeaderIndex   = findHeader(headerRow, "Spare QTY", qtySpareHeader);
-  const PAPERReadyHeaderIndex = findHeader(headerRow, "PAPER Ready", PAPERReadyHeader);
-  const ingestDateHeaderIndex = findHeader(headerRow, "PAPER Ingest Date", dateIngestedHeader);
-  const statusHeaderIndex     = findHeader(headerRow, "PAPER Status", lastStatusHeader);
-  const ownerHeaderIndex      = findHeader(headerRow, "PAPER Owner", ownerHeader);
-  const completeHeaderIndex   = findHeader(headerRow, "PAPER Complete", completeHeader);
-  
-  return {
-    partHeaderIndex,
-    nameHeaderIndex,
-    processHeaderIndex,
-    robotQtyHeaderIndex,
-    spareQtyHeaderIndex,
-    PAPERReadyHeaderIndex,
-    ingestDateHeaderIndex,
-    statusHeaderIndex,
-    ownerHeaderIndex,
-    completeHeaderIndex
-  }
+function parseHeaderRow(headerRow: string[]): {
+  [indexName in keyof typeof headerIndicies]: number;
+} {
+  const indicies = Object.entries(headerIndicies).map(([key, headerQuery]) => {
+    return [key, findHeader(headerRow, headerQuery.name, headerQuery.regex)];
+  });
+  return Object.fromEntries(indicies);
 }
 
 function attemptParseOfPartID(index: number, partHeader?: string) {
@@ -317,47 +284,4 @@ export function PAWSExcelInterpret(raw: string) {
   };
 
   return { data, rawTableData };
-}
-
-const smallFormat: Intl.DateTimeFormatOptions = {
-  year: "2-digit",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: undefined,
-};
-
-export function PAWSExcelGenerator(
-  origionalExcelData: PAWSParsedData | null,
-  finalData: PAWSFinalData[],
-) {
-  if (!origionalExcelData)
-    return "OrigionalExcelData was null, your parts were likely added regardless (you'd've recevied an error on the previous page)";
-
-  const headerIndicies = Object.values(origionalExcelData.namedHederIndicies);
-  const firstColumnIndex = Math.min(...headerIndicies);
-  const lastColumnIndex = Math.max(...headerIndicies);
-
-  const rows = origionalExcelData.allData.map((parsedRow) =>
-    parsedRow.slice(
-      firstColumnIndex,
-      lastColumnIndex === parsedRow.length ? undefined : lastColumnIndex + 1,
-    ),
-  );
-  console.log(origionalExcelData.allData, rows);
-
-  // biome-ignore format: Readability
-  finalData.forEach((data) => {
-    const rowIndex = data.PAWSData.row - 1; // Undo the +1 offset we add for the UI
-    const lastDate = rows[rowIndex][origionalExcelData.namedHederIndicies.ingestDate - firstColumnIndex];
-    rows[rowIndex][origionalExcelData.namedHederIndicies.ingestDate - firstColumnIndex] = lastDate === "" ? new Date().toLocaleString(undefined, smallFormat) : lastDate;
-    rows[rowIndex][origionalExcelData.namedHederIndicies.owner      - firstColumnIndex] = data.part.owner;
-    rows[rowIndex][origionalExcelData.namedHederIndicies.status     - firstColumnIndex] = data.part.status;
-    rows[rowIndex][origionalExcelData.namedHederIndicies.complete   - firstColumnIndex] = data.part.raw.status === TaskStatus.Done ? "Done" : "";
-  });
-
-  const excelData = rows.map((row) => row.join("\t")).join("\n");
-
-  return excelData;
 }
