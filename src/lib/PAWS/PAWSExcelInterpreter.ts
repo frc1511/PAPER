@@ -1,6 +1,11 @@
 import { USD } from "../unifiedStaticData";
 import { crackPartPrefix, fusePartPrefix } from "../util";
-import { headerIndicies, headerMarker } from "./PAWSconstants";
+import {
+  type HeaderIndexTable,
+  headerIndicies,
+  headerMarker,
+} from "./PAWSconstants";
+import PAWSProduceNewInfo from "./PAWSProduceNewInfo";
 import {
   type PAWSData,
   PAWSExcelInterpError,
@@ -29,9 +34,7 @@ function findHeader(
   return possibleHeaders[0] as number;
 }
 
-function parseHeaderRow(headerRow: string[]): {
-  [indexName in keyof typeof headerIndicies]: number;
-} {
+function parseHeaderRow(headerRow: string[]): HeaderIndexTable {
   const indicies = Object.entries(headerIndicies).map(([key, headerQuery]) => {
     return [key, findHeader(headerRow, headerQuery.name, headerQuery.regex)];
   });
@@ -110,9 +113,6 @@ export function PAWSExcelInterpret(raw: string) {
     spareQtyHeaderIndex,
     PAPERReadyHeaderIndex,
     ingestDateHeaderIndex,
-    statusHeaderIndex,
-    ownerHeaderIndex,
-    completeHeaderIndex,
   } = parseHeaderRow(headerRows[0]);
 
   const data: PAWSData[] = [];
@@ -182,92 +182,17 @@ export function PAWSExcelInterpret(raw: string) {
       return;
     }
 
-    if (!name || name === "") {
-      data.push({
-        row: index + 1,
-        success: false,
-        type: "error",
-        pid: partIdReadable,
-        reason: "no part name",
-        name: "---",
-      });
-      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) has no name`);
-      return;
-    }
-
-    const processRaw = row.at(processHeaderIndex);
-    const machine = Object.entries(USD.machineMapping).find(
-      ([_, machineName]) =>
-        machineName.toLowerCase() === processRaw?.toLocaleLowerCase(),
-    );
-    if (!machine) {
-      data.push({
-        row: index + 1,
-        success: false,
-        type: "error",
-        pid: partIdReadable,
-        reason: "has a invalid manufactuer",
-        name: name,
-      });
-      console.warn(
-        `[ROW-${index + 1}] Part (${partIdReadable}) has a invalid manufactuer`,
-      );
-      return;
-    }
-    // TODO: Aliases for manufactuers
-
-    const robotQtyRaw = row.at(robotQtyHeaderIndex);
-    const spareQtyRaw = row.at(spareQtyHeaderIndex);
-    if (
-      (!robotQtyRaw || robotQtyRaw === "") &&
-      (!spareQtyRaw || spareQtyRaw === "")
-    ) {
-      data.push({
-        row: index + 1,
-        success: false,
-        type: "error",
-        pid: partIdReadable,
-        reason: "lacks any value in all quantity columns",
-        name: name,
-      });
-      console.warn(`[ROW-${index + 1}] Part (${partIdReadable}) lacks any qty`);
-      return;
-    }
-    const robotQty = parseInt(robotQtyRaw ?? "", 10);
-    const spareQty = parseInt(spareQtyRaw ?? "", 10);
-
-    let qtyTotal = 0;
-    if (Number.isNaN(robotQty) && Number.isNaN(spareQty)) {
-      data.push({
-        row: index + 1,
-        success: false,
-        type: "error",
-        pid: partIdReadable,
-        reason: "every quantity column is not set to a number",
-        name: name,
-      });
-      console.warn(
-        `[ROW-${index + 1}] Part (${partIdReadable}) has every qty set to not a number`,
-      );
-      return;
-    }
-
-    if (!Number.isNaN(robotQty)) qtyTotal += robotQty;
-    if (!Number.isNaN(spareQty)) qtyTotal += spareQty;
-
-    data.push({
-      row: index + 1,
-      success: true,
-      type: "new",
-      pid: partIdReadable,
-      pidRaw: partId,
-      name: name,
-      machine: parseInt(machine[0], 10) ?? 0,
-      qty: qtyTotal,
-      qtyWarning: Number.isNaN(robotQty) || Number.isNaN(spareQty),
-    });
-    console.log(
-      `[ROW-${index + 1}] Successfuly found ${partIdReadable} which claims that it needs to be added`,
+    data.push(
+      PAWSProduceNewInfo(
+        row,
+        index,
+        partIdReadable,
+        partId,
+        nameHeaderIndex,
+        processHeaderIndex,
+        robotQtyHeaderIndex,
+        spareQtyHeaderIndex,
+      ) as PAWSData,
     );
   });
 
@@ -275,12 +200,7 @@ export function PAWSExcelInterpret(raw: string) {
 
   const rawTableData: PAWSParsedData = {
     allData: allData,
-    namedHederIndicies: {
-      ingestDate: ingestDateHeaderIndex,
-      status: statusHeaderIndex,
-      owner: ownerHeaderIndex,
-      complete: completeHeaderIndex,
-    },
+    headerIndexTable: parseHeaderRow(headerRows[0]), // Do it again
   };
 
   return { data, rawTableData };

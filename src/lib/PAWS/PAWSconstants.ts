@@ -44,6 +44,10 @@ export const headerIndicies = {
   },
 } as const;
 
+export type HeaderIndexTable = {
+  [indexName in keyof typeof headerIndicies]: number;
+};
+
 export const exportDateTimeFormat: Intl.DateTimeFormatOptions = {
   year: "2-digit",
   month: "2-digit",

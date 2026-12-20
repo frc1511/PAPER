@@ -27,7 +27,10 @@ import type {
   PAWSData,
   PAWSFinalData,
   PAWSPart,
+  PAWSRawTableData,
 } from "../../../lib/PAWS/types";
+import PAWSProduceNewInfo from "../../../lib/PAWS/PAWSProduceNewInfo";
+import { firstCaps } from "../../../lib/util";
 
 type PAWSSyncIssue = {
   pawsPart: PAWSPart;
@@ -144,11 +147,13 @@ function ResolutionButtons({
 
 export default function PAWSSyncStep({
   modifications,
+  rawTableData,
   blessed,
   setTab,
   setFinalData,
 }: {
   modifications: PAWSData[];
+  rawTableData: PAWSRawTableData | null;
   blessed: boolean;
   setTab: Dispatch<React.SetStateAction<number>>;
   setFinalData: Dispatch<React.SetStateAction<PAWSFinalData[] | null>>;
@@ -223,7 +228,7 @@ export default function PAWSSyncStep({
         }
       });
 
-      let issues: PAWSSyncIssue[] = [];
+      let issues: PAWSSyncIssue[] = []; // Updated issues, will be stale if just the state is used
       if (doesHaveIssuesToResolve) {
         issues = await new Promise<PAWSSyncIssue[]>((resolve) => {
           setIssuePromiseResolve(() => resolve);
@@ -240,7 +245,7 @@ export default function PAWSSyncStep({
         );
         if (partDataIndex === -1) {
           console.error(
-            "And PAWS issue had a partId that did not map back to a partData",
+            "An PAWS issue had a partId that did not map back to a partData",
           );
           return;
         }
@@ -251,12 +256,38 @@ export default function PAWSSyncStep({
             return;
           case "overwrite":
             return; // Overwrite is for parts that are supposed to be new but arent, we are saying that it can continue to setDoc
-          // @ts-expect-error
-          // biome-ignore lint/suspicious/noFallthroughSwitchClause: Fall thrrough does what is intended
           case "create":
-            alert(
-              "Part creation from checkup part is currently unsupported; if you're seeing this in production, let a dev know",
-            ); // TODO
+            try {
+              if (!rawTableData) throw new Error("There was no table data avilable to interprete. This is an interal error, PLEASE REPORT it to the PAPER manager.");
+              const rowIndex = issue.pawsPart.row - 1;
+              const data = PAWSProduceNewInfo(rawTableData.allData[rowIndex], rowIndex, issue.pawsPart.pid, issue.pawsPart.pidRaw, rawTableData.headerIndexTable.nameHeaderIndex, rawTableData.headerIndexTable.processHeaderIndex, rawTableData.headerIndexTable.robotQtyHeaderIndex, rawTableData.headerIndexTable.spareQtyHeaderIndex)
+              
+              if (!data.success) {
+                throw new Error(firstCaps(data.reason))
+              }
+              if (data.type !== "new") {
+                throw new Error("Non new part on PAWS creation; This is an interal error, PLEASE REPORT it to the PAPER manager.")
+              }
+              partDataForRemote.push({
+                success: true,
+                pidRaw: issue.pawsPart.pidRaw,
+                pid: issue.pawsPart.pid,
+                name: issue.pawsPart.name,
+                row: issue.pawsPart.row,
+                machine: data.machine,
+                qty: data.qty,
+                qtyWarning: data.qtyWarning,
+                type: "new"
+              })
+            } catch (e: unknown) {
+              if (e instanceof Error) {
+                alert(`Error occured for ${issue.pawsPart.pid}: [${e.name}] ${e.message}`)
+                return
+              }
+            } finally {
+              partDataForRemote.splice(partDataIndex, 1);
+            }
+            return;
           case "dropMod":
             partDataForRemote.splice(partDataIndex, 1);
             return;
@@ -265,7 +296,7 @@ export default function PAWSSyncStep({
 
       const dataExport: PAWSFinalData[] = [];
 
-      // Checkups
+      // Run Checkups
       partDataForRemote.forEach((PAWSpart, _index) => {
         if (PAWSpart.type === "old") {
           if (!PAWSpart.ingestWarning) {
@@ -353,7 +384,7 @@ export default function PAWSSyncStep({
       await pause(1000);
       setTab(3);
     },
-    [setTab, setFinalData],
+    [setTab, setFinalData, rawTableData],
   );
 
   useEffect(() => {
