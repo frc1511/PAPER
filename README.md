@@ -42,7 +42,7 @@ Commits should follow the style provided by [Conventional Commits](https://gist.
 
 ### AI Disclosure
 
-AI is/was used in the making of this project purely for creating tests, suggesting code design, and fixing particularly tricky bugs. No AI generated code is/was commited without a human reading every character and understanding its implications. This is the expectation for all future commits.
+AI is/was used in the making of this project but did not generate any significant majority. No AI generated code is/was commited without a human reading every character and understanding its implications. Where AI was used, a disclosure is added in the relevent sections for its purpose and what was affected by its usage. This is the expectation for all future commits.
 
 ### Deployment
 
