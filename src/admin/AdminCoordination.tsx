@@ -14,7 +14,7 @@ export default function AdminCoordination() {
   const allowedSubteams = auth.claims?.subteams as Array<number>;
 
   return (
-    <div className="p-5 overflow-y-scroll h-full pb-32">
+    <div className="p-5 overflow-y-auto h-full pb-32">
       <h1 className="text-3xl font-bold">Coordination</h1>
       <p className="text-gray-500 mb-5">
         Coordinate part production for the team from here. You'll be able to see

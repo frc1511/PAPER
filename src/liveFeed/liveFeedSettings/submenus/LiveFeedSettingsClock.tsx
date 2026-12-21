@@ -28,7 +28,7 @@ export default function LiveFeedSettingsClock({
           {
             name: "General",
             content: (
-              <div className="flex flex-col gap-3 overflow-y-scroll">
+              <div className="flex flex-col gap-3 overflow-y-auto">
                 <h4 className="text-2xl font-bold">Clock General</h4>
 
                 <LiveFeedSettingsFormSwitch
@@ -105,7 +105,7 @@ export default function LiveFeedSettingsClock({
           {
             name: "Date",
             content: (
-              <div className="flex flex-col gap-3 overflow-y-scroll">
+              <div className="flex flex-col gap-3 overflow-y-auto">
                 <h4 className="text-2xl font-bold">Date</h4>
 
                 <LiveFeedSettingsFormSwitch
@@ -210,7 +210,7 @@ export default function LiveFeedSettingsClock({
           {
             name: "Time",
             content: (
-              <div className="flex flex-col gap-3 overflow-y-scroll">
+              <div className="flex flex-col gap-3 overflow-y-auto">
                 <h4 className="text-2xl font-bold">Time</h4>
 
                 <LiveFeedSettingsFormSwitch
@@ -309,7 +309,7 @@ export default function LiveFeedSettingsClock({
         ]}
       />
       <Separator orientation="vertical" className="min-w-px bg-gray-800 my-3" />
-      <div className="text-nowrap w-full overflow-x-scroll overflow-y-hidden flex flex-col justify-between my-3">
+      <div className="text-nowrap w-full overflow-x-auto overflow-y-hidden flex flex-col justify-between my-3">
         <small className="text-gray-500 italic -mt-0.5">Preview</small>
         <div>
           <LiveFeedClock config={tempConfig} />

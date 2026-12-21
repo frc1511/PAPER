@@ -44,7 +44,7 @@ export default function TabletBrowse() {
         "p-5 m-12 my-4 lg:my-12 xl:mx-32",
         "flex flex-row-reverse items-start",
         isVirtualKeyboardOpen,
-        "overflow-y-scroll",
+        "overflow-y-auto",
         !isVirtualKeyboardOpen,
       )}
       ref={elementHeightLimited}
@@ -131,7 +131,7 @@ export default function TabletBrowse() {
                           Feed Unavilable - Not attempting to connect
                         </FeedError>
                       )) || (
-                        <div className="overflow-y-scroll h-full">
+                        <div className="overflow-y-auto h-full">
                           <table className="w-full text-left table-fixed border-separate border-spacing-0 text-2xl">
                             <thead className="table-header-group h-8 sticky top-0 z-10 bg-gray-800">
                               <tr>

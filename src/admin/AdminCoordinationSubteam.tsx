@@ -54,7 +54,7 @@ export default function AdminCoordinationSubteam() {
   const subteamId = Number(subteamIdStr);
 
   return (
-    <div className="p-5 overflow-y-scroll h-full pb-32 flex flex-col">
+    <div className="p-5 overflow-y-auto h-full pb-32 flex flex-col">
       <div className="flex justify-between">
         <div>
           <h1 className="text-3xl font-bold">

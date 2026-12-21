@@ -46,7 +46,7 @@ function SDM_() {
   const feedManager = useContext(FeedManager);
 
   return (
-    <p className="absolute top-1 right-1 p-2 bg-black/70 text-white font-mono text-xs overflow-y-scroll h-full z-10000">
+    <p className="absolute top-1 right-1 p-2 bg-black/70 text-white font-mono text-xs overflow-y-auto h-full z-10000">
       SDM: V1.0
       <br />
       VERSION: {__VERSION__}

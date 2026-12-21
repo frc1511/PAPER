@@ -96,7 +96,7 @@ export default function AdminCoordinationFeed({
                 No Parts
               </h6>
             )) || (
-              <div className="border border-gray-700 overflow-y-scroll h-full">
+              <div className="border border-gray-700 overflow-y-auto h-full">
                 <table className="w-full text-left table-fixed border-separate border-spacing-0">
                   <thead className="table-header-group h-8 sticky top-0 z-10">
                     <tr>

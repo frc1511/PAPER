@@ -47,7 +47,7 @@ export default function LiveFeedSettingsGrid({
 
   return (
     <div className="gap-3 h-full">
-      <div className="min-w-lg overflow-y-scroll">
+      <div className="min-w-lg overflow-y-auto">
         <div className="flex flex-col gap-3">
           <h4 className="text-2xl font-bold">Grid General</h4>
 

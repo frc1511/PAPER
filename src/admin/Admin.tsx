@@ -8,7 +8,7 @@ export default function Admin() {
   const h3Classname = "mt-6 mb-3 text-2xl font-bold";
 
   return (
-    <div className="p-5 overflow-y-scroll h-full pb-32">
+    <div className="p-5 overflow-y-auto h-full pb-32">
       <h1 className="text-3xl font-bold">Administration</h1>
       <p className="text-gray-500 mb-5">
         This will allow you to access some functions not otherwise available to

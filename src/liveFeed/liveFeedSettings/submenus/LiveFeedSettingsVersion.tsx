@@ -19,7 +19,7 @@ export default function LiveFeedSettingsVersion({
 
   return (
     <div className="flex gap-3 h-full">
-      <div className="min-w-lg overflow-y-scroll">
+      <div className="min-w-lg overflow-y-auto">
         <div className="flex flex-col gap-3">
           <h4 className="text-2xl font-bold">Version General</h4>
 
@@ -169,7 +169,7 @@ export default function LiveFeedSettingsVersion({
         </div>
       </div>
       <Separator orientation="vertical" className="min-w-px bg-gray-800 my-3" />
-      <div className="text-nowrap w-full overflow-x-scroll overflow-y-hidden flex flex-col justify-between my-3">
+      <div className="text-nowrap w-full overflow-x-auto overflow-y-hidden flex flex-col justify-between my-3">
         <small className="text-gray-500 italic -mt-0.5">Preview</small>
         <div>
           <LiveFeedVersion config={tempConfig} />

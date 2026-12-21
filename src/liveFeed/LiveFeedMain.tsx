@@ -70,7 +70,7 @@ export default function LiveFeedMain() {
   return (
     <div
       className={cnw(
-        "flex-1 pb-5 flex h-dvh overflow-y-scroll",
+        "flex-1 pb-5 flex h-dvh overflow-y-auto",
         "flex-col",
         liveFeedConfig.statusBarPosition === "top",
         "flex-col-reverse",

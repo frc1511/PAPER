@@ -7,7 +7,7 @@ export default function AdminNavbarWrapper() {
 
   return (
     <div className="bg-gray-950 h-full">
-      <nav className="w-full bg-black border-b border-red-500 py-4 px-6 flex gap-3 overflow-x-scroll">
+      <nav className="w-full bg-black border-b border-red-500 py-4 px-6 flex gap-3 overflow-x-auto">
         <Link
           className="text-2xl font-bold inline-flex justify-start items-center gap-3 min-w-fit"
           to="/"

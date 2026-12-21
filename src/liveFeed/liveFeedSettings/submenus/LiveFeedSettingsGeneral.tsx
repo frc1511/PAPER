@@ -16,7 +16,7 @@ export default function LiveFeedSettingsGeneral({
 
   return (
     <div className="flex gap-3 h-full">
-      <div className="overflow-y-scroll">
+      <div className="overflow-y-auto">
         <div className="flex flex-col gap-3">
           <h4 className="text-2xl font-bold">General</h4>
 
