@@ -5,7 +5,7 @@ import { AuthContext } from "../auth/AuthWrapper";
 import { ASTFilterSolvesTrue } from "../lib/AST/AST";
 import { condition } from "../lib/AST/filterSpecBuilder";
 import PAPERContext from "../lib/AST/PAPERcontext";
-import { FeedManager } from "../lib/feedManager";
+import { allPartsFeed, FeedManager } from "../lib/feedManager";
 import { db } from "../lib/networking/firebase";
 import { USD } from "../lib/unifiedStaticData";
 import { subteamStringIndexDoesntExist } from "../lib/util";
@@ -29,22 +29,31 @@ export default function AdminCoordinationSubteam() {
     if (shouldFail) {
       navigate("/admin/Coordination");
     } else {
-      if (!auth.claims || !db || !auth.claims?.subteams) return;
+      if (
+        !auth.claims ||
+        !db ||
+        (!auth.claims?.subteams && !auth.claims?.feedAllow)
+      )
+        return;
 
       (async () => {
-        feedManager.acquireFeed({
-          feedID: "subteamParts",
-          name: "subteamParts",
-          hookFeed: false,
-          collectionRef: query(
-            collection(db, "/parts"),
-            or(
-              where("subteam", "in", auth.claims?.subteams),
-              where("deleted", "==", true),
+        if (auth.claims?.feedAllow) {
+          feedManager.acquireFeed(allPartsFeed);
+        } else {
+          feedManager.acquireFeed({
+            feedID: "subteamParts",
+            name: "subteamParts",
+            hookFeed: false,
+            collectionRef: query(
+              collection(db, "/parts"),
+              or(
+                where("subteam", "in", auth.claims?.subteams),
+                where("deleted", "==", true),
+              ),
             ),
-          ),
-          position: {},
-        });
+            position: {},
+          });
+        }
       })();
     }
   }, [navigate, shouldFail, auth.claims, feedManager.acquireFeed]);
@@ -81,7 +90,7 @@ export default function AdminCoordinationSubteam() {
           feedID: `subteam${subteamIdStr}`,
           name: USD.subteamMapping[subteamId],
           hookFeed: true,
-          hookFeedId: "subteamParts",
+          hookFeedId: auth.claims?.feedAllow ? "allParts" : "subteamParts",
           hookCondition: (task) => {
             return ASTFilterSolvesTrue(
               condition(

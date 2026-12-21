@@ -1,7 +1,8 @@
 import type { FirebaseError } from "firebase/app";
-import { query, where } from "firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
 import { produce } from "immer";
 import { createContext, type ReactNode, useCallback, useState } from "react";
+import { db } from "./networking/firebase";
 import GetCachedFeed from "./networking/getFullFeed";
 import subscribe from "./networking/subscribe";
 import type { Feed, VisualFeed } from "./networking/types";
@@ -12,6 +13,14 @@ type ContextType = {
   };
   acquireFeed: (visual: VisualFeed) => Promise<void>;
   getOrDefault: (feedId: string) => Feed;
+};
+
+export const allPartsFeed: VisualFeed = {
+  feedID: "allParts",
+  name: "All Parts",
+  hookFeed: false,
+  collectionRef: collection(db!, "/parts"),
+  position: {},
 };
 
 const emptyFeed: Feed = {

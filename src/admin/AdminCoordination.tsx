@@ -51,9 +51,9 @@ export default function AdminCoordination() {
           to={`/admin/Coordination/Subteam/${k}`}
           className={linkClassname}
           key={k}
-          aria-disabled={!(k in allowedSubteams)}
+          aria-disabled={!(k in allowedSubteams) && !auth.claims?.feedAllow}
         >
-          {k in allowedSubteams ? (
+          {k in allowedSubteams || auth.claims?.feedAllow ? (
             <MdChevronRight className="text-3xl" />
           ) : (
             <MdLockOutline className="text-2xl m-1" />

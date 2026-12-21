@@ -1,9 +1,8 @@
-import { collection } from "firebase/firestore";
 import { useContext, useEffect } from "react";
 import { Link, Outlet } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
 import { fingerprint } from "../auth/Fingerprinting";
-import { FeedManager } from "../lib/feedManager";
+import { allPartsFeed, FeedManager } from "../lib/feedManager";
 import { db } from "../lib/networking/firebase";
 import { obfuscate } from "../liveFeed/LiveFeedVersion";
 import TabletAutoLogoutTimer from "./TabletAutoLogoutTimer";
@@ -29,13 +28,7 @@ export function TabletGateway() {
       if (!db) throw ReferenceError("Firebase DB is undefined");
 
       (async () => {
-        feedManager.acquireFeed({
-          feedID: "allParts",
-          name: "All Parts",
-          hookFeed: false,
-          collectionRef: collection(db, "/parts"),
-          position: {},
-        });
+        feedManager.acquireFeed(allPartsFeed);
       })();
     }
   }, [feedManager.acquireFeed, authorized]);

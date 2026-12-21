@@ -1,4 +1,3 @@
-import { collection } from "firebase/firestore";
 import {
   createContext,
   type ReactNode,
@@ -8,7 +7,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
-import { FeedManager } from "../lib/feedManager";
+import { allPartsFeed, FeedManager } from "../lib/feedManager";
 import { db } from "../lib/networking/firebase";
 
 type ContextType = {
@@ -57,13 +56,7 @@ export function TabletContextProvider({ children }: { children: ReactNode }) {
       if (!db) throw ReferenceError("Firebase DB is undefined");
 
       (async () => {
-        feedManager.acquireFeed({
-          feedID: "allParts",
-          name: "All Parts",
-          hookFeed: false,
-          collectionRef: collection(db, "/parts"),
-          position: {},
-        });
+        feedManager.acquireFeed(allPartsFeed);
       })();
     }
   }, [auth, feedManager.acquireFeed]);
