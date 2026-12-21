@@ -1,4 +1,5 @@
 import type { Task } from "../networking/types";
+import type { HeaderIndexTable } from "./PAWSconstants";
 
 export class PAWSExcelInterpError extends Error {
   constructor(msg: string) {
@@ -28,11 +29,24 @@ export type PAWSPart = {
     }
 );
 
+export type PAWSPartErrorable = (
+  | PAWSPart
+  | {
+      success: false;
+      type: "error";
+      pid: string;
+      reason: string;
+    }
+) & {
+  row: number;
+  name: string;
+};
+
 export type PAWSData = {
   row: number;
   name: string;
 } & (
-  | PAWSPart
+  | PAWSPartErrorable
   | {
       success: false;
       type: "rowSkipped";
@@ -42,12 +56,6 @@ export type PAWSData = {
       success: false;
       type: "partNotReady";
       pid: string;
-    }
-  | {
-      success: false;
-      type: "error";
-      pid: string;
-      reason: string;
     }
 );
 
@@ -59,10 +67,5 @@ export type PAWSFinalData = {
 
 export type PAWSRawTableData = {
   allData: string[][];
-  namedHederIndicies: {
-    ingestDate: number;
-    status: number;
-    owner: number;
-    complete: number;
-  };
+  headerIndexTable: HeaderIndexTable;
 };

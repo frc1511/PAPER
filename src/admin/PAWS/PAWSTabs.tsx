@@ -66,6 +66,7 @@ export default function PAWSTabs() {
         <Tabs.Panel className={panelClassName} value={2} keepMounted>
           <PAWSSyncStep
             modifications={modifications ?? []}
+            rawTableData={rawTableData}
             blessed={hasBlessing}
             setTab={setTab}
             setFinalData={setFinalData}

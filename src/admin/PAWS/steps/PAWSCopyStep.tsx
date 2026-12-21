@@ -1,5 +1,5 @@
 import LocaleTime from "../../../lib/localeTime";
-import { PAWSExcelGenerator } from "../../../lib/PAWS/PAWSExcelInterpreter";
+import { PAWSExcelGenerator } from "../../../lib/PAWS/PAWSExcelGenerator";
 import type { PAWSFinalData, PAWSRawTableData } from "../../../lib/PAWS/types";
 
 export default function PAWSCopyStep({
