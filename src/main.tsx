@@ -21,6 +21,7 @@ import Account from "./auth/Account.tsx";
 import AuthGate from "./auth/AuthGate.tsx";
 import AuthWrapper from "./auth/AuthWrapper.tsx";
 import SignIn from "./auth/SignIn.tsx";
+import ErrorBoundary from "./ErrorBoundry.tsx";
 import FullUpdate from "./FullUpdate.tsx";
 import { FeedManagerProvider } from "./lib/feedManager.tsx";
 import { isValidated } from "./lib/networking/firebase.ts";
@@ -35,7 +36,6 @@ import { TabletGateway } from "./tablet/TabletGateway.tsx";
 import TabletHome from "./tablet/TabletHome.tsx";
 import TabletLogin from "./tablet/TabletLogin.tsx";
 import UnifiedStaticDataUpdater from "./USD_Updater.tsx";
-import ErrorBoundary from "./ErrorBoundry.tsx";
 
 // add this to prompt for a refresh
 const updateSW = registerSW({
@@ -57,11 +57,11 @@ function RouteScopedBoundary({ children }: { children: React.ReactNode }) {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {isValidated ? (
-      <AuthWrapper>
-        <FeedManagerProvider>
-          <SDM>
-            <HashRouter>
-              <RouteScopedBoundary>
+      <HashRouter>
+        <RouteScopedBoundary>
+          <AuthWrapper>
+            <FeedManagerProvider>
+              <SDM>
                 <Routes>
                   <Route path="*" element={<NotFound />} />
                   <Route path="/" element={<Home />} />
@@ -137,11 +137,11 @@ createRoot(document.getElementById("root")!).render(
                     </Route>
                   </Route>
                 </Routes>
-              </RouteScopedBoundary>
-            </HashRouter>
-          </SDM>
-        </FeedManagerProvider>
-      </AuthWrapper>
+              </SDM>
+            </FeedManagerProvider>
+          </AuthWrapper>
+        </RouteScopedBoundary>
+      </HashRouter>
     ) : (
       <h1 className="m-auto text-3xl p-32 leading-8">
         You need to setup firebase to use this project

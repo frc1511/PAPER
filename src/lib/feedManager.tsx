@@ -207,6 +207,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
                       (task) => task.id === newTask.id,
                     );
                     if (del) {
+                      if (index === -1) return; // Already deleted, don't delete from the end
                       draft[draftFeedId].data.splice(index, 1);
                       return;
                     }
@@ -223,7 +224,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
                   if (!feedCopy.isDependent) {
                     feedCopy.hooks.forEach((hookId) => {
                       if (!draft[hookId].isDependent) return;
-                      if (draft[hookId].hookCondition(newTask)) {
+                      if (del || draft[hookId].hookCondition(newTask)) {
                         dealWithTask(hookId);
                       }
                     });

@@ -23,13 +23,13 @@ import {
   TaskPriority,
   TaskStatus,
 } from "../../../lib/networking/types";
+import PAWSProduceNewInfo from "../../../lib/PAWS/PAWSProduceNewInfo";
 import type {
   PAWSData,
   PAWSFinalData,
   PAWSPart,
   PAWSRawTableData,
 } from "../../../lib/PAWS/types";
-import PAWSProduceNewInfo from "../../../lib/PAWS/PAWSProduceNewInfo";
 import { firstCaps } from "../../../lib/util";
 
 type PAWSSyncIssue = {
@@ -258,15 +258,29 @@ export default function PAWSSyncStep({
             return; // Overwrite is for parts that are supposed to be new but arent, we are saying that it can continue to setDoc
           case "create":
             try {
-              if (!rawTableData) throw new Error("There was no table data avilable to interprete. This is an interal error, PLEASE REPORT it to the PAPER manager.");
+              if (!rawTableData)
+                throw new Error(
+                  "There was no table data avilable to interprete. This is an interal error, PLEASE REPORT it to the PAPER manager.",
+                );
               const rowIndex = issue.pawsPart.row - 1;
-              const data = PAWSProduceNewInfo(rawTableData.allData[rowIndex], rowIndex, issue.pawsPart.pid, issue.pawsPart.pidRaw, rawTableData.headerIndexTable.nameHeaderIndex, rawTableData.headerIndexTable.processHeaderIndex, rawTableData.headerIndexTable.robotQtyHeaderIndex, rawTableData.headerIndexTable.spareQtyHeaderIndex)
-              
+              const data = PAWSProduceNewInfo(
+                rawTableData.allData[rowIndex],
+                rowIndex,
+                issue.pawsPart.pid,
+                issue.pawsPart.pidRaw,
+                rawTableData.headerIndexTable.nameHeaderIndex,
+                rawTableData.headerIndexTable.processHeaderIndex,
+                rawTableData.headerIndexTable.robotQtyHeaderIndex,
+                rawTableData.headerIndexTable.spareQtyHeaderIndex,
+              );
+
               if (!data.success) {
-                throw new Error(firstCaps(data.reason))
+                throw new Error(firstCaps(data.reason));
               }
               if (data.type !== "new") {
-                throw new Error("Non new part on PAWS creation; This is an interal error, PLEASE REPORT it to the PAPER manager.")
+                throw new Error(
+                  "Non new part on PAWS creation; This is an interal error, PLEASE REPORT it to the PAPER manager.",
+                );
               }
               partDataForRemote.push({
                 success: true,
@@ -277,12 +291,14 @@ export default function PAWSSyncStep({
                 machine: data.machine,
                 qty: data.qty,
                 qtyWarning: data.qtyWarning,
-                type: "new"
-              })
+                type: "new",
+              });
             } catch (e: unknown) {
               if (e instanceof Error) {
-                alert(`Error occured for ${issue.pawsPart.pid}: [${e.name}] ${e.message}`)
-                return
+                alert(
+                  `Error occured for ${issue.pawsPart.pid}: [${e.name}] ${e.message}`,
+                );
+                return;
               }
             } finally {
               partDataForRemote.splice(partDataIndex, 1);

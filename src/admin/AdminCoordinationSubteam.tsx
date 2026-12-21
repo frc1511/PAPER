@@ -1,4 +1,4 @@
-import { collection, query, where } from "firebase/firestore";
+import { collection, or, query, where } from "firebase/firestore";
 import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
@@ -38,7 +38,10 @@ export default function AdminCoordinationSubteam() {
           hookFeed: false,
           collectionRef: query(
             collection(db, "/parts"),
-            where("subteam", "in", auth.claims?.subteams),
+            or(
+              where("subteam", "in", auth.claims?.subteams),
+              where("deleted", "==", true),
+            ),
           ),
           position: {},
         });

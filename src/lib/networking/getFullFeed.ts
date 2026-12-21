@@ -12,7 +12,7 @@ export default async function GetCachedFeed(collection: Query) {
   }
 
   return docs.docs.map((doc) => {
-    if (!doc.exists()) {
+    if (!doc.exists() || doc.data().deleted) {
       console.log("A doc didn't exist? When doing a full feed refresh");
       return null;
     }
