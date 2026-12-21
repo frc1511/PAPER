@@ -46,14 +46,14 @@ export default function AdminCoordination() {
       )}
 
       <h3 className={h3Classname}>Subteams</h3>
-      {Object.entries(USD.subteamMapping).map(([k, name]) => (
+      {USD.subteamPrefixMapping.map((name, index) => (
         <Link
-          to={`/admin/Coordination/Subteam/${k}`}
+          to={`/admin/Coordination/Subteam/${index}`}
           className={linkClassname}
-          key={k}
-          aria-disabled={!(k in allowedSubteams) && !auth.claims?.feedAllow}
+          key={name}
+          aria-disabled={!(index in allowedSubteams) && !auth.claims?.feedAllow}
         >
-          {k in allowedSubteams || auth.claims?.feedAllow ? (
+          {index in allowedSubteams || auth.claims?.feedAllow ? (
             <MdChevronRight className="text-3xl" />
           ) : (
             <MdLockOutline className="text-2xl m-1" />

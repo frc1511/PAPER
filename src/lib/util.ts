@@ -55,6 +55,6 @@ export function subteamStringIndexDoesntExist(subteamIdStr?: string) {
     !subteamIdStr ||
     Number.isNaN(Number(subteamIdStr)) ||
     Number(subteamIdStr) < 0 ||
-    !Object.keys(USD.subteamMapping).includes(subteamIdStr)
+    !(USD.subteamPrefixMapping.length > Number(subteamIdStr))
   );
 }

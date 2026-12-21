@@ -35,11 +35,11 @@ export default function Admin() {
         </Link>
 
         <h3 className={h3Classname}>Subteams</h3>
-        {Object.entries(USD.subteamMapping).map(([k, name]) => (
+        {USD.subteamPrefixMapping.map((name, index) => (
           <Link
-            to={`/admin/Coordination/Subteam/${k}`}
+            to={`/admin/Coordination/Subteam/${index}`}
             className={linkClassname}
-            key={k}
+            key={name}
           >
             <MdChevronRight className="text-3xl" />
             {name} Subteam

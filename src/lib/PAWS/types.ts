@@ -57,6 +57,11 @@ export type PAWSData = {
       type: "partNotReady";
       pid: string;
     }
+  | {
+      success: false;
+      type: "partNotAssigned";
+      pid: string;
+    }
 );
 
 export type PAWSFinalData = {

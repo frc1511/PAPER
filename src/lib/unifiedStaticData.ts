@@ -7,6 +7,8 @@ type ContextType = {
     [k: number]: string;
   };
   subteamPrefixes: string[]; // Up to 15 allowed
+  subteamPrefixMapping: string[]; // Mapping of the prexies above to the name of a subteam for a coordinator, index === index of prefix
+  subteamPrefixSubordinates: number[][]; // Mapping of the prefix indicies to the generic subteam mapping that they fall under
   machines: number[];
   machineMapping: {
     [machineId: number]: string;

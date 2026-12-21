@@ -29,14 +29,14 @@ export default function AdminCoordinationSubteam() {
     if (shouldFail) {
       navigate("/admin/Coordination");
     } else {
-      if (
-        !auth.claims ||
-        !db ||
-        (!auth.claims?.subteams && !auth.claims?.feedAllow)
-      )
-        return;
-
       (async () => {
+        if (
+          !auth.claims ||
+          !db ||
+          (!auth.claims?.subteams && !auth.claims?.feedAllow)
+        )
+          return;
+
         if (auth.claims?.feedAllow) {
           feedManager.acquireFeed(allPartsFeed);
         } else {
@@ -47,7 +47,7 @@ export default function AdminCoordinationSubteam() {
             collectionRef: query(
               collection(db, "/parts"),
               or(
-                where("subteam", "in", auth.claims?.subteams),
+                where("subteam", "in", auth.claims.subteams),
                 where("deleted", "==", true),
               ),
             ),
@@ -67,7 +67,7 @@ export default function AdminCoordinationSubteam() {
       <div className="flex justify-between">
         <div>
           <h1 className="text-3xl font-bold">
-            {USD.subteamMapping[subteamId]} Subteam
+            {USD.subteamPrefixMapping[subteamId]} Subteam
           </h1>
           <p className="text-gray-500 mb-5">
             Coordinate part production for the team from here. You'll be able to
@@ -88,16 +88,27 @@ export default function AdminCoordinationSubteam() {
       <AdminCoordinationFeed
         feedSettings={{
           feedID: `subteam${subteamIdStr}`,
-          name: USD.subteamMapping[subteamId],
+          name: USD.subteamPrefixMapping[subteamId],
           hookFeed: true,
           hookFeedId: auth.claims?.feedAllow ? "allParts" : "subteamParts",
           hookCondition: (task) => {
+            if (!auth.claims) return false;
+            const subteams = (auth.claims.subteams as number[]).flatMap(
+              (subteamPrefix) => USD.subteamPrefixSubordinates[subteamPrefix],
+            );
+
             return ASTFilterSolvesTrue(
-              condition(
-                "task.subteam",
-                "eq",
-                `subteam.${USD.subteamMapping[subteamId].replaceAll(" ", "_")}`,
-              ),
+              {
+                type: "group",
+                logic: "or",
+                children: subteams.map((subteamId) =>
+                  condition(
+                    "task.subteam",
+                    "eq",
+                    `subteam.${USD.subteamPrefixMapping[subteamId].replaceAll(" ", "_")}`,
+                  ),
+                ),
+              },
               PAPERContext(task),
             );
           },

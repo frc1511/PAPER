@@ -24,12 +24,20 @@ function objectConformsTo(
   );
 }
 
-function arrayConformsTo(value: unknown): value is Array<number> {
+function arrayConformsToNumber(value: unknown): value is Array<number> {
   if (!Array.isArray(value) || value === null) {
     return false;
   }
 
   return value.every((value) => typeof value === "number");
+}
+
+function arrayConformsToString(value: unknown): value is Array<number> {
+  if (!Array.isArray(value) || value === null) {
+    return false;
+  }
+
+  return value.every((value) => typeof value === "string");
 }
 
 function matchesKeys(
@@ -59,6 +67,8 @@ export function validateUSDJSON(text: string): string | undefined {
   if (
     !sameElements(Object.keys(json), [
       "subteamMapping",
+      "subteamPrefixes",
+      "subteamPrefixMapping",
       "machines",
       "machineMapping",
       "SINNCT",
@@ -67,8 +77,12 @@ export function validateUSDJSON(text: string): string | undefined {
     return "You have something wrong with your keys, only 'subteamMapping', 'machines', 'machineMapping' and 'SINNCT' are allowed";
   if (!objectConformsTo(json.subteamMapping, true))
     return "subteamMapping is supposed to be an object of type [key: int]: string (int wrapped in quotes b/c json is stupid)";
-  if (!arrayConformsTo(json.machines))
+  if (!arrayConformsToNumber(json.machines))
     return "machines is supposed to be an array of numbers";
+  if (!arrayConformsToString(json.subteamPrefixes))
+    return "subteamPrefixes is supposed to be an array of strings";
+  if (!arrayConformsToString(json.subteamPrefixMapping))
+    return "subteamPrefixMapping is supposed to be an array of strings";
   if (!objectConformsTo(json.machineMapping, true))
     return "machineMapping is supposed to be an object of type [key: string]: string";
   if (!matchesKeys(json.machines, json.machineMapping))

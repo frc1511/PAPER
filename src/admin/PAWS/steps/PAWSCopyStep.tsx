@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import LocaleTime from "../../../lib/localeTime";
 import { PAWSExcelGenerator } from "../../../lib/PAWS/PAWSExcelGenerator";
 import type { PAWSFinalData, PAWSRawTableData } from "../../../lib/PAWS/types";
@@ -9,6 +10,9 @@ export default function PAWSCopyStep({
   finalData: PAWSFinalData[];
   rawTableData: PAWSRawTableData | null;
 }) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [didCopy, setDidCopy] = useState(false);
+
   return (
     <div className="flex gap-3 h-full">
       <div className="overflow-y-auto w-full">
@@ -18,7 +22,7 @@ export default function PAWSCopyStep({
             Paste this back into parts and assembalies
           </label>
           <div className="flex-1 flex gap-3 w-full">
-            <div className="flex-1 flex flex-col gap-3">
+            <div className="flex-1 flex flex-col gap-3 relative">
               <textarea
                 id="PAWScopy"
                 className="h-full w-full border px-2 py-1 \
@@ -29,9 +33,25 @@ export default function PAWSCopyStep({
                 onClick={(e) => {
                   e.currentTarget.select();
                   navigator.clipboard.writeText(e.currentTarget.textContent);
+                  setDidCopy(true);
                 }}
+                ref={textareaRef}
                 readOnly
               />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!textareaRef.current) return;
+                  textareaRef.current.select();
+                  navigator.clipboard.writeText(
+                    textareaRef.current.textContent,
+                  );
+                  setDidCopy(true);
+                }}
+                className="absolute bottom-2 right-2 bg-gray-800 py-1 px-2 rounded z-10"
+              >
+                {didCopy ? "Copied" : "Copy"}
+              </button>
             </div>
             <div className="flex-1">
               <h6 className="text-xl font-bold">How to Paste</h6>

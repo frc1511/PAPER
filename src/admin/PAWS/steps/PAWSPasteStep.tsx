@@ -1,6 +1,8 @@
-import { type Dispatch, useCallback, useState } from "react";
+import { type Dispatch, useCallback, useContext, useState } from "react";
 import { PAWSExcelInterpret } from "../../../lib/PAWS/PAWSExcelInterpreter";
 import type { PAWSData, PAWSRawTableData } from "../../../lib/PAWS/types";
+import { AuthContext } from "../../../auth/AuthWrapper";
+import { USD } from "../../../lib/unifiedStaticData";
 
 export default function PAWSPasteStep({
   setModifications,
@@ -12,17 +14,40 @@ export default function PAWSPasteStep({
   setRawTableData: Dispatch<React.SetStateAction<PAWSRawTableData | null>>;
 }) {
   const [err, setErr] = useState<Error>();
+  const auth = useContext(AuthContext);
 
   const interpret = useCallback(
     (text: string) => {
       setModifications(null);
-      const { data, rawTableData } = PAWSExcelInterpret(text);
+      let allowedPrefixes = USD.subteamPrefixSubordinates
+        .map((subteams, index) => {
+          if (
+            subteams.find((subteam) =>
+              ((auth.claims?.subteams as number[]) ?? []).includes(subteam),
+            )
+          ) {
+            return index;
+          }
+          return null;
+        })
+        .filter((prefix) => prefix !== null);
+
+      if (auth.claims?.feedAllow)
+        allowedPrefixes = USD.subteamPrefixes.map((_, i) => i);
+
+      const { data, rawTableData } = PAWSExcelInterpret(text, allowedPrefixes);
       setErr(undefined);
       setModifications(data);
       setRawTableData(rawTableData);
       setTab(1);
     },
-    [setModifications, setRawTableData, setTab],
+    [
+      setModifications,
+      setRawTableData,
+      setTab,
+      auth.claims?.feedAllow,
+      auth.claims?.subteams,
+    ],
   );
 
   return (

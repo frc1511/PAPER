@@ -1,8 +1,9 @@
 import { Separator } from "@base-ui/react";
 import { Tooltip } from "@base-ui/react/tooltip";
-import type { Dispatch } from "react";
+import { useState, type Dispatch } from "react";
 import {
   MdAdd,
+  MdCheck,
   MdCheckCircle,
   MdDangerous,
   MdDoNotDisturb,
@@ -19,7 +20,8 @@ const qtyWarnHandle = Tooltip.createHandle();
 const readyWarnHandle = Tooltip.createHandle();
 const errorHandle = Tooltip.createHandle();
 const okHandle = Tooltip.createHandle();
-const ignoreHandle = Tooltip.createHandle();
+const ignoredNotReadyHandle = Tooltip.createHandle();
+const ignoredPartIDHandle = Tooltip.createHandle();
 
 function TooltipPopover({
   handle,
@@ -78,11 +80,16 @@ export default function PAWSCheckStep({
     (mod) => mod.success && mod.type === "old",
   );
   const ignoringParts = modifications.filter(
-    (mod) => !mod.success && mod.type === "partNotReady",
+    (mod) =>
+      !mod.success &&
+      (mod.type === "partNotAssigned" || mod.type === "partNotReady"),
   );
   const skippedRows = modifications.filter(
     (mod) => !mod.success && mod.type === "rowSkipped",
   );
+
+  const [showSkipped, setShowSkipped] = useState(false);
+
   return (
     <Tooltip.Provider delay={100}>
       <div className="flex gap-3 h-full w-full">
@@ -262,7 +269,11 @@ export default function PAWSCheckStep({
                   <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
                     {mod.name}
                     <Tooltip.Trigger
-                      handle={ignoreHandle}
+                      handle={
+                        mod.type === "partNotReady"
+                          ? ignoredNotReadyHandle
+                          : ignoredPartIDHandle
+                      }
                       aria-label="Part is being ignored"
                     >
                       <MdDoNotDisturb className="text-gray-500 text-lg" />
@@ -278,10 +289,28 @@ export default function PAWSCheckStep({
             />
             <h5 className="text-lg font-semibold flex justify-between">
               Skipped
-              <span className="flex items-center gap-1 bg-blue-500 text-white px-2 font-bold">
-                <MdSkipNext className="mt-px" />
-                {skippedRows.length}
-              </span>
+              <div className="flex gap-3">
+                <label className="text-sm flex gap-1 items-center justify-center">
+                  <span className="relative flex size-5 shrink-0 items-center justify-center">
+                    <input
+                      className="peer size-full appearance-none rounded border border-gray-800 bg-gray-900 cursor-pointer transition-colors \
+                      group-hover:border-blue-400 checked:border-blue-500 checked:bg-blue-500 \
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                      type="checkbox"
+                      onChange={(e) => setShowSkipped(e.target.checked)}
+                    />
+                    <MdCheck
+                      aria-hidden="true"
+                      className="pointer-events-none absolute size-4 text-white opacity-0 scale-50 transition peer-checked:opacity-100 peer-checked:scale-100"
+                    />
+                  </span>
+                  Show Empty
+                </label>
+                <span className="flex items-center gap-1 bg-blue-500 text-white px-2 font-bold">
+                  <MdSkipNext className="mt-px" />
+                  {skippedRows.length}
+                </span>
+              </div>
             </h5>
             <div className="grid grid-cols-[9ch_minmax(0,1fr)_minmax(0,1fr)] border border-gray-700 rounded">
               <div className="border border-gray-700 px-2 py-1 flex items-center justify-between font-bold bg-gray-800">
@@ -293,25 +322,30 @@ export default function PAWSCheckStep({
               <div className="border border-gray-700 px-2 py-1 flex items-center justify-between font-bold bg-gray-800">
                 Reason
               </div>
-              {skippedRows.map((mod) => (
-                <>
-                  <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
-                    Row {mod.row}
-                  </div>
-                  <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
-                    <span>{mod.name}</span>
-                    <Tooltip.Trigger
-                      handle={errorHandle}
-                      aria-label="There was an error and this part will not be added to PAPER."
-                    >
-                      <MdDangerous className="text-red-500 text-lg" />
-                    </Tooltip.Trigger>
-                  </div>
-                  <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
-                    {firstCaps(mod.reason)}
-                  </div>
-                </>
-              ))}
+              {skippedRows
+                .filter(
+                  (row) =>
+                    showSkipped || row.reason !== "Part column was empty",
+                )
+                .map((mod) => (
+                  <>
+                    <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
+                      Row {mod.row}
+                    </div>
+                    <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
+                      <span>{mod.name}</span>
+                      <Tooltip.Trigger
+                        handle={errorHandle}
+                        aria-label="There was an error and this part will not be added to PAPER."
+                      >
+                        <MdDangerous className="text-red-500 text-lg" />
+                      </Tooltip.Trigger>
+                    </div>
+                    <div className="border border-gray-700 px-2 py-1 flex items-center justify-between">
+                      {firstCaps(mod.reason)}
+                    </div>
+                  </>
+                ))}
             </div>
 
             <Separator
@@ -355,8 +389,14 @@ export default function PAWSCheckStep({
         content={"This part has no issues that need addressing"}
       />
       <TooltipPopover
-        handle={ignoreHandle}
+        handle={ignoredNotReadyHandle}
         content={"This part is being ignored because it is not marked as ready"}
+      />
+      <TooltipPopover
+        handle={ignoredPartIDHandle}
+        content={
+          "This part is being ignored because its part prefix is not assigned to any of the subteams that you administer, talk to the coordinator for that subteam so they can submit this part"
+        }
       />
     </Tooltip.Provider>
   );

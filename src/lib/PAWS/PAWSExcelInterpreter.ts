@@ -44,15 +44,15 @@ function parseHeaderRow(headerRow: string[]): HeaderIndexTable {
 function attemptParseOfPartID(index: number, partHeader?: string) {
   if (partHeader === "") {
     // console.debug(`[ROW-${index + 1}] Rejected`);
-    return { success: false };
+    return { success: false, reason: "Empty" };
   }
   if (
     !partHeader ||
     partHeader.length < 4 ||
     !USD.subteamPrefixes.some((prefix) => partHeader.slice(0, 2).match(prefix))
   ) {
-    // console.warn(`[ROW-${index + 1}] Invalid part id - subteam`);
-    return { success: false };
+    console.warn(`[ROW-${index + 1}] Invalid part id - subteam`);
+    return { success: false, reason: "Empty" };
   }
   const pidSubteam = USD.subteamPrefixes.indexOf(
     partHeader.slice(0, 2).toUpperCase(),
@@ -62,20 +62,29 @@ function attemptParseOfPartID(index: number, partHeader?: string) {
 
   if (split.length > 2) {
     console.warn(`[ROW-${index + 1}] Invalid part id - Too many hyphens`);
-    return { success: false };
+    return {
+      success: false,
+      reason: `[ROW-${index + 1}] Invalid part id - Too many hyphens`,
+    };
   }
 
   if (split.length === 1) {
-    pidNumber = parseInt(partHeader.slice(2, partHeader.length - 1), 10);
+    pidNumber = parseInt(partHeader.slice(2), 10);
     if (Number.isNaN(pidNumber)) {
       console.warn(`[ROW-${index + 1}] Invalid part id - Got NaN`);
-      return { success: false };
+      return {
+        success: false,
+        reason: `[ROW-${index + 1}] Invalid part id - Got NaN`,
+      };
     }
   } else {
     pidNumber = parseInt(split[1], 10);
     if (Number.isNaN(pidNumber)) {
       console.warn(`[ROW-${index + 1}] Invalid part id - Got NaN`);
-      return { success: false };
+      return {
+        success: false,
+        reason: `[ROW-${index + 1}] Invalid part id - Got NaN`,
+      };
     }
   }
 
@@ -87,7 +96,7 @@ function attemptParseOfPartID(index: number, partHeader?: string) {
   };
 }
 
-export function PAWSExcelInterpret(raw: string) {
+export function PAWSExcelInterpret(raw: string, allowedPrefixes: number[]) {
   const rawRows = raw.split("\n");
   const allData = rawRows.map((row) => row.split("\t"));
 
@@ -147,6 +156,34 @@ export function PAWSExcelInterpret(raw: string) {
     }
 
     const partIdReadable = `${USD.subteamPrefixes[crackPartPrefix(partId)[0]] ?? "XX"}-${crackPartPrefix(partId)[1].toString().padStart(3, "0")}`;
+
+    if (!allowedPrefixes.includes(crackPartPrefix(partId)[0])) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "partNotAssigned",
+        name: name ?? "No Name",
+        pid: partIdReadable,
+      });
+      return;
+    }
+
+    if (
+      data.find(
+        (pawsData) =>
+          pawsData.type !== "rowSkipped" && pawsData.pid === partIdReadable,
+      )
+    ) {
+      data.push({
+        row: index + 1,
+        success: false,
+        type: "error",
+        pid: partIdReadable,
+        reason: "Part already exists (duplicate Part ID)",
+        name: name ?? "No Name",
+      });
+      return;
+    }
 
     const ingestDateRaw = row.at(ingestDateHeaderIndex);
     const PAPERreadyRaw = row.at(PAPERReadyHeaderIndex);

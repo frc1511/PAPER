@@ -16,7 +16,7 @@ export default function AdminCoordinationGate() {
     isCoordinator = false;
   }
 
-  return isCoordinator ? (
+  return isCoordinator || auth.claims?.feedAllow ? (
     <AdminNavbarWrapper />
   ) : (
     <div className="flex-1 h-full flex items-center justify-center">
