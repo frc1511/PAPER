@@ -8,7 +8,6 @@ import { VitePWA } from "vite-plugin-pwa";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import configPlugin from "./config/vite-config-plugin.ts";
 import packageConfig from "./package.json" with { type: "json" };
-import { env } from "node:process";
 
 let __MODIFIED__ = "0";
 
