@@ -1,22 +1,14 @@
 import { useContext } from "react";
 import { Link } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
+import { isSubteamCoordinator } from "../lib/util";
 import AdminNavbarWrapper from "./AdminNavbarWrapper";
 
 export default function AdminCoordinationGate() {
   const auth = useContext(AuthContext);
 
-  let isCoordinator = false;
-  try {
-    isCoordinator = Boolean(
-      auth.claims?.subteams &&
-        (auth.claims.subteams as Array<number>).length > 0,
-    );
-  } catch {
-    isCoordinator = false;
-  }
-
-  return isCoordinator || auth.claims?.feedAllow ? (
+  return isSubteamCoordinator(auth.claims?.subteams) ||
+    auth.claims?.feedAllow ? (
     <AdminNavbarWrapper />
   ) : (
     <div className="flex-1 h-full flex items-center justify-center">

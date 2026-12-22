@@ -11,7 +11,7 @@ export default function AdminCoordination() {
     "text-gray-300 flex items-center py-3 hover:text-blue-500 text-lg ms-3 transition-all hover:translate-x-2 aria-disabled:pointer-events-none aria-disabled:text-gray-500";
   const h3Classname = "mt-6 mb-3 text-2xl font-bold";
 
-  const allowedSubteams = auth.claims?.subteams as Array<number>;
+  const allowedSubteams = (auth.claims?.subteams as Array<number>) ?? [];
 
   return (
     <div className="p-5 overflow-y-auto h-full pb-32">

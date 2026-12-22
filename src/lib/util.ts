@@ -58,3 +58,13 @@ export function subteamStringIndexDoesntExist(subteamIdStr?: string) {
     !(USD.subteamPrefixMapping.length > Number(subteamIdStr))
   );
 }
+
+export function isSubteamCoordinator(subteamsClaim: unknown) {
+  try {
+    return Boolean(
+      subteamsClaim && (subteamsClaim as Array<number>).length > 0,
+    );
+  } catch {
+    return false;
+  }
+}

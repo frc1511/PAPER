@@ -3,12 +3,15 @@ import {
   MdAdd,
   MdLiveTv,
   MdOutlineAccountCircle,
+  MdOutlineFlightTakeoff,
+  MdOutlineShield,
   MdTablet,
   MdUpdate,
 } from "react-icons/md";
 import { Link } from "react-router";
 import { AuthContext } from "./auth/AuthWrapper";
 import { cnw } from "./lib/tailwindUtil";
+import { isSubteamCoordinator } from "./lib/util";
 
 export default function Navbar({ className }: { className?: string }) {
   const auth = useContext(AuthContext);
@@ -35,20 +38,42 @@ export default function Navbar({ className }: { className?: string }) {
             <MdAdd size={24} />
             Add Task
           </Link>
-          <Link
-            to={"/livefeed"}
-            className="inline-flex justify-center items-center gap-1 h-6"
-          >
-            <MdLiveTv size={24} />
-            Live
-          </Link>
-          <Link
-            to={"/tablet/login"}
-            className="inline-flex justify-center items-center gap-1 h-6"
-          >
-            <MdTablet size={24} />
-            Tablet
-          </Link>
+          {auth.claims?.feedAllow && (
+            <Link
+              to={"/livefeed"}
+              className="inline-flex justify-center items-center gap-1 h-6"
+            >
+              <MdLiveTv size={24} />
+              Live
+            </Link>
+          )}
+          {auth.claims?.tabletAllowed && (
+            <Link
+              to={"/tablet/login"}
+              className="inline-flex justify-center items-center gap-1 h-6"
+            >
+              <MdTablet size={24} />
+              Tablet
+            </Link>
+          )}
+          {auth.claims?.admin && (
+            <Link
+              to={"/admin"}
+              className="inline-flex justify-center items-center gap-1 h-6"
+            >
+              <MdOutlineShield size={24} />
+              Admin
+            </Link>
+          )}
+          {isSubteamCoordinator(auth.claims?.subteams) && (
+            <Link
+              to={"/admin/Coordination"}
+              className="inline-flex justify-center items-center gap-1 h-6"
+            >
+              <MdOutlineFlightTakeoff size={24} />
+              Coordination
+            </Link>
+          )}
           <Link
             to={"/update"}
             className="inline-flex justify-end items-center gap-1 h-6"

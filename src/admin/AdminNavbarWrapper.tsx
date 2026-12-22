@@ -30,7 +30,7 @@ export default function AdminNavbarWrapper() {
               >
                 {(() => {
                   if (!subteamStringIndexDoesntExist(component)) {
-                    return USD.subteamMapping[Number(component)];
+                    return USD.subteamPrefixMapping[Number(component)];
                   }
                   switch (component) {
                     case "admin":

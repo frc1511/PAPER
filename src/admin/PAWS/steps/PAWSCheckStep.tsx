@@ -1,6 +1,6 @@
 import { Separator } from "@base-ui/react";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { useState, type Dispatch } from "react";
+import { type Dispatch, useState } from "react";
 import {
   MdAdd,
   MdCheck,

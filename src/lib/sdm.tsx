@@ -72,6 +72,8 @@ function SDM_() {
       <br />| VERFIED: {auth.claims?.verified ? "True" : "False"}
       <br />| FEED ALLOW: {auth.claims?.feedAllow ? "True" : "False"}
       <br />| TABLET ALLOW: {auth.claims?.tabletAllowed ? "True" : "False"}
+      <br />| SUBTEAMS:{" "}
+      {((auth.claims?.subteams as Array<number>) ?? []).join(", ")}
       <br />
       DEVICE ALLOW: {auth.isAllowedThisDevice ? "True" : "False"}
       <br />

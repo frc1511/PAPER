@@ -1,7 +1,7 @@
 import { type Dispatch, useCallback, useContext, useState } from "react";
+import { AuthContext } from "../../../auth/AuthWrapper";
 import { PAWSExcelInterpret } from "../../../lib/PAWS/PAWSExcelInterpreter";
 import type { PAWSData, PAWSRawTableData } from "../../../lib/PAWS/types";
-import { AuthContext } from "../../../auth/AuthWrapper";
 import { USD } from "../../../lib/unifiedStaticData";
 
 export default function PAWSPasteStep({

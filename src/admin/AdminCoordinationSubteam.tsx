@@ -92,7 +92,8 @@ export default function AdminCoordinationSubteam() {
           hookFeed: true,
           hookFeedId: auth.claims?.feedAllow ? "allParts" : "subteamParts",
           hookCondition: (task) => {
-            if (!auth.claims) return false;
+            if (!auth.claims?.subteams) return false;
+
             const subteams = (auth.claims.subteams as number[]).flatMap(
               (subteamPrefix) => USD.subteamPrefixSubordinates[subteamPrefix],
             );
@@ -105,7 +106,7 @@ export default function AdminCoordinationSubteam() {
                   condition(
                     "task.subteam",
                     "eq",
-                    `subteam.${USD.subteamPrefixMapping[subteamId].replaceAll(" ", "_")}`,
+                    `subteam.${USD.subteamMapping[subteamId].replaceAll(" ", "_")}`,
                   ),
                 ),
               },
