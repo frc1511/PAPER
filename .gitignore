@@ -33,9 +33,9 @@ dist-ssr
 !biome.json
 *.enc
 *.pem
-USD.cfg.ts
-src/PUBLIC_KEY.ts
-SINNC.csv
+!USD.cfg.default.json
+!firebase.default.json
+SINNCT.csv
 
 # Cloudflare Pages
 .wrangler

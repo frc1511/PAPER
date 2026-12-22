@@ -1,3 +1,4 @@
+import config from "virtual:config";
 import * as ed from "@noble/ed25519";
 import { sha512 } from "@noble/hashes/sha2.js";
 import { hexToBytes } from "@noble/hashes/utils.js";
@@ -5,7 +6,6 @@ import { useState } from "react";
 import { MdFileUpload, MdOutlineRefresh } from "react-icons/md";
 import { validateUSDJSON } from "./admin/USD_Creator";
 import { cnw } from "./lib/tailwindUtil";
-import { PUBLIC_KEY } from "./PUBLIC_KEY";
 
 ed.hashes.sha512 = sha512;
 
@@ -48,7 +48,7 @@ export default function UnifiedStaticDataUpdater() {
                     c.charCodeAt(0),
                   ),
                   new TextEncoder().encode(btoa(JSON.stringify(USD_JSON))),
-                  hexToBytes(PUBLIC_KEY),
+                  hexToBytes(config.PUBLIC_KEY.key),
                 );
                 if (!valid) {
                   setValid(false);

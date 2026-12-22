@@ -11,8 +11,10 @@ const { secretKey, publicKey } = ed.keygen();
 writeFileSync("private.pem", secretKey);
 
 writeFileSync(
-  "src/PUBLIC_KEY.ts",
-  `export const PUBLIC_KEY = "${bytesToHex(publicKey)}";\n`,
+  "config/PUBLIC_KEY.ts",
+  `{
+  "key": "${bytesToHex(publicKey)}"
+}`,
 );
 
 console.log("Keys generated!");

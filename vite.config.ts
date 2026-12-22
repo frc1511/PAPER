@@ -1,6 +1,4 @@
 import { execSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
@@ -8,11 +6,9 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import configPlugin from "./config/vite-config-plugin.ts";
 import packageConfig from "./package.json" with { type: "json" };
-
-const configFile = existsSync(resolve("config.local.ts"))
-  ? resolve("config.local.ts")
-  : resolve("config.default.ts");
+import { env } from "node:process";
 
 let __MODIFIED__ = "0";
 
@@ -31,12 +27,8 @@ try {
 
 // https://vite.dev/config/
 export default defineConfig({
-  resolve: {
-    alias: {
-      "@staticConfig": configFile,
-    },
-  },
   plugins: [
+    configPlugin(),
     react(),
     tailwindcss(),
     babel({ presets: [reactCompilerPreset()] }),
@@ -91,4 +83,5 @@ export default defineConfig({
     __MODIFIED__: JSON.stringify(__MODIFIED__.trim()),
     __VERSION__: JSON.stringify(packageConfig.version),
   },
+  base: env.IS_GITHUB_PAGES_BUILD ? "/PAPER/" : "",
 });

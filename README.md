@@ -32,6 +32,8 @@ python3 ./admin/encrypter2000.py
 npm run dev
 ```
 
+Everywhere it refers to the ts config files, you just put them in the config folder now. And they end with json. `USD.cfg.json` and `firebase.local.json`
+
 ### Firebase failed-precondition
 
 For the subteam feeds, an index needs to be created for the query so that it can be optimized / other database queries. A error will appear when an index is needed (which it will), it provides a link to create this index which you should follow and create. It will use minimal extra resources (maybe 10 extra reads a day when used regularly).

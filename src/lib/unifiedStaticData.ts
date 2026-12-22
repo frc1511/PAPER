@@ -1,4 +1,4 @@
-import USDConfig from "../../USD.cfg.ts"; // RTFM
+import config from "virtual:config";
 
 declare const __BUILD_TIME__: string;
 
@@ -47,4 +47,4 @@ if (typeof localStorage !== "undefined") {
 
 export const USDUsingStoredConfig = USDUsingStored;
 
-export const USD: ContextType = StoredData ?? USDConfig;
+export const USD: ContextType = StoredData ?? config.USD;

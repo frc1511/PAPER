@@ -6,24 +6,39 @@ import { ASTFilterSolvesTrue } from "../AST";
 import { condition } from "../filterSpecBuilder.ts";
 import PAPERContext from "../PAPERcontext";
 
-//@ts-expect-error: Type of the config file just needs to match USD.ContextType
-vi.mock(import("../../../../USD.cfg.ts"), () => ({
+vi.mock(import("virtual:config"), () => ({
   default: {
-    subteamMapping: {
-      0: "SubteamName",
-      1: "Subteam With Space",
+    firebase: {
+      apiKey: "unconfigured",
+      authDomain: "unconfigured",
+      projectId: "unconfigured",
+      storageBucket: "unconfigured",
+      messagingSenderId: "unconfigured",
+      appId: "unconfigured",
+      enableNetworking: true,
     },
-    subteamPrefixes: ["GP", "EG", "DB", "DC"],
-    machines: [0, 1, 2],
-    machineMapping: {
-      0: "MachineName",
-      1: "MachineName With Space",
+    PUBLIC_KEY: {
+      key: "NONE",
     },
-    SINNCT: {
-      0: "PersonName",
-      1: "Person With Space In Name",
-    },
-  } as typeof USD,
+    USD: {
+      subteamMapping: {
+        0: "SubteamName",
+        1: "Subteam With Space",
+      },
+      subteamPrefixes: ["GP", "EG", "DB", "DC"],
+      subteamPrefixMapping: [],
+      subteamPrefixSubordinates: [],
+      machines: [0, 1, 2],
+      machineMapping: {
+        0: "MachineName",
+        1: "MachineName With Space",
+      },
+      SINNCT: {
+        0: "PersonName",
+        1: "Person With Space In Name",
+      },
+    } as typeof USD,
+  },
 }));
 
 const PAPERctx = PAPERContext(
