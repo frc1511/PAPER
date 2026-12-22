@@ -53,22 +53,22 @@ export default defineConfig({
           {
             src: "/favicon.svg",
             sizes: "192x192",
-            type: "image/svg",
+            type: "image/svg+xml",
           },
           {
             src: "/favicon.svg",
             sizes: "256x256",
-            type: "image/svg",
+            type: "image/svg+xml",
           },
           {
             src: "/favicon.svg",
             sizes: "384x384",
-            type: "image/svg",
+            type: "image/svg+xml",
           },
           {
             src: "/favicon.svg",
             sizes: "512x512",
-            type: "image/svg",
+            type: "image/svg+xml",
           },
         ],
       },
@@ -83,5 +83,4 @@ export default defineConfig({
     __MODIFIED__: JSON.stringify(__MODIFIED__.trim()),
     __VERSION__: JSON.stringify(packageConfig.version),
   },
-  base: env.IS_GITHUB_PAGES_BUILD ? "/PAPER/" : "",
 });
