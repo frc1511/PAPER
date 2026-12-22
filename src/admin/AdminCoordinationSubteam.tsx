@@ -1,5 +1,5 @@
 import { collection, or, query, where } from "firebase/firestore";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
 import { ASTFilterSolvesTrue } from "../lib/AST/AST";
@@ -7,8 +7,12 @@ import { condition } from "../lib/AST/filterSpecBuilder";
 import PAPERContext from "../lib/AST/PAPERcontext";
 import { allPartsFeed, FeedManager } from "../lib/feedManager";
 import { db } from "../lib/networking/firebase";
+import type { Task } from "../lib/networking/types";
 import { USD } from "../lib/unifiedStaticData";
-import { subteamStringIndexDoesntExist } from "../lib/util";
+import {
+  subteamPrefixesWhereSubordinatesAreAllowed,
+  subteamStringIndexDoesntExist,
+} from "../lib/util";
 import AdminCoordinationFeed from "./AdminCoordinationFeed";
 import PAWS from "./PAWS/PAWS";
 
@@ -22,6 +26,15 @@ export default function AdminCoordinationSubteam() {
   let shouldFail = false;
 
   if (subteamStringIndexDoesntExist(subteamIdStr)) {
+    shouldFail = true;
+  } else if (
+    !(
+      Number(subteamIdStr) in
+      subteamPrefixesWhereSubordinatesAreAllowed(
+        auth.claims?.subteams as number[],
+      )
+    )
+  ) {
     shouldFail = true;
   }
 
@@ -58,6 +71,21 @@ export default function AdminCoordinationSubteam() {
     }
   }, [navigate, shouldFail, auth.claims, feedManager.acquireFeed]);
 
+  const subteamFeedHookCallback = useCallback(
+    (task: Task) => {
+      return ASTFilterSolvesTrue(
+        condition("task.partPrefix", "eq", `${subteamIdStr}`),
+        PAPERContext(task),
+      );
+    },
+    [subteamIdStr],
+  );
+
+  useEffect(() => {
+    console.log(auth.claims);
+    feedManager.refreshDependent(`subteam${subteamIdStr}`);
+  }, [feedManager.refreshDependent, subteamIdStr, auth.claims]);
+
   if (shouldFail) return;
 
   const subteamId = Number(subteamIdStr);
@@ -91,28 +119,7 @@ export default function AdminCoordinationSubteam() {
           name: USD.subteamPrefixMapping[subteamId],
           hookFeed: true,
           hookFeedId: auth.claims?.feedAllow ? "allParts" : "subteamParts",
-          hookCondition: (task) => {
-            if (!auth.claims?.subteams) return false;
-
-            const subteams = (auth.claims.subteams as number[]).flatMap(
-              (subteamPrefix) => USD.subteamPrefixSubordinates[subteamPrefix],
-            );
-
-            return ASTFilterSolvesTrue(
-              {
-                type: "group",
-                logic: "or",
-                children: subteams.map((subteamId) =>
-                  condition(
-                    "task.subteam",
-                    "eq",
-                    `subteam.${USD.subteamMapping[subteamId].replaceAll(" ", "_")}`,
-                  ),
-                ),
-              },
-              PAPERContext(task),
-            );
-          },
+          hookCondition: subteamFeedHookCallback,
           position: { x: 0, y: 0, w: 1, h: 1, static: true },
         }}
       />
