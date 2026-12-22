@@ -7,7 +7,14 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { produce } from "immer";
-import { type Dispatch, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Dispatch,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   MdAdd,
   MdCheckCircle,
@@ -15,6 +22,7 @@ import {
   MdRefresh,
   MdWarning,
 } from "react-icons/md";
+import { AuthContext } from "../../../auth/AuthWrapper";
 import { resolveTask } from "../../../lib/networking/convertDoc";
 import { db } from "../../../lib/networking/firebase";
 import GetCachedFeed from "../../../lib/networking/getFullFeed";
@@ -158,6 +166,7 @@ export default function PAWSSyncStep({
   setTab: Dispatch<React.SetStateAction<number>>;
   setFinalData: Dispatch<React.SetStateAction<PAWSFinalData[] | null>>;
 }) {
+  const auth = useContext(AuthContext);
   const syncMutexHeld = useRef<boolean>(false);
   const [successful, setSuccess] = useState<boolean | null>(null);
   const [issues, setIssues] = useState<PAWSSyncIssue[]>([]);
@@ -349,7 +358,7 @@ export default function PAWSSyncStep({
         const newDoc = {
           status: TaskStatus.NotStarted,
           name: PAWSpart.name.trim(),
-          subteam: 0, // TODO: Make set based off subteam assigned
+          subteam: ((auth.claims?.subteams as number[]) ?? [0])[0], // TODO: Make set based off subteam assigned
           priority: TaskPriority.Low,
           pid: PAWSpart.pidRaw,
           quantity: PAWSpart.qty,
@@ -400,7 +409,7 @@ export default function PAWSSyncStep({
       await pause(1000);
       setTab(3);
     },
-    [setTab, setFinalData, rawTableData],
+    [setTab, setFinalData, rawTableData, auth.claims?.subteams],
   );
 
   useEffect(() => {

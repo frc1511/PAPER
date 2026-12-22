@@ -3,6 +3,7 @@ import { MdChevronRight, MdLockOutline } from "react-icons/md";
 import { Link } from "react-router";
 import { AuthContext } from "../auth/AuthWrapper";
 import { USD } from "../lib/unifiedStaticData";
+import { subteamPrefixesWhereSubordinatesAreAllowed } from "../lib/util";
 
 export default function AdminCoordination() {
   const auth = useContext(AuthContext);
@@ -11,7 +12,9 @@ export default function AdminCoordination() {
     "text-gray-300 flex items-center py-3 hover:text-blue-500 text-lg ms-3 transition-all hover:translate-x-2 aria-disabled:pointer-events-none aria-disabled:text-gray-500";
   const h3Classname = "mt-6 mb-3 text-2xl font-bold";
 
-  const allowedSubteams = (auth.claims?.subteams as Array<number>) ?? [];
+  const allowedSubteams = subteamPrefixesWhereSubordinatesAreAllowed(
+    auth.claims?.subteams as number[],
+  );
 
   return (
     <div className="p-5 overflow-y-auto h-full pb-32">

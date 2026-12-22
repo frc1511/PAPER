@@ -54,9 +54,24 @@ export function subteamStringIndexDoesntExist(subteamIdStr?: string) {
   return (
     !subteamIdStr ||
     Number.isNaN(Number(subteamIdStr)) ||
-    Number(subteamIdStr) < 0 ||
-    !(USD.subteamPrefixMapping.length > Number(subteamIdStr))
+    Number(subteamIdStr) < 0
   );
+}
+
+export function subteamPrefixesWhereSubordinatesAreAllowed(
+  allowedSubordinates?: number[],
+): number[] {
+  return USD.subteamPrefixSubordinates
+    .map((subordinates, index) => {
+      if (
+        subordinates.filter((value) =>
+          (allowedSubordinates ?? []).includes(value),
+        ).length > 0
+      )
+        return index;
+      return -1;
+    })
+    .filter((v) => v >= 0);
 }
 
 export function isSubteamCoordinator(subteamsClaim: unknown) {

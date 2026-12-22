@@ -1,5 +1,6 @@
 import { type Task, TaskPriority, TaskStatus } from "../networking/types";
 import { USD } from "../unifiedStaticData";
+import { crackPartPrefix } from "../util";
 import type { ASTContext } from "./types";
 
 export default function PAPERContext(task: Task): ASTContext {
@@ -50,7 +51,14 @@ export default function PAPERContext(task: Task): ASTContext {
             name: "part",
             value: task.raw.part,
           },
-          // TODO: Add better PartID
+          {
+            name: "partPrefix",
+            value: crackPartPrefix(task.raw.part)[0],
+          },
+          {
+            name: "partNumber",
+            value: crackPartPrefix(task.raw.part)[1],
+          },
         ],
       },
       {

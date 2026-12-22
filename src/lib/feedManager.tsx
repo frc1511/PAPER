@@ -13,6 +13,7 @@ type ContextType = {
   };
   acquireFeed: (visual: VisualFeed) => Promise<void>;
   getOrDefault: (feedId: string) => Feed;
+  refreshDependent: (feedId: string) => void;
 };
 
 export const allPartsFeed: VisualFeed = {
@@ -39,6 +40,7 @@ const providerlessContext: ContextType = {
   feeds: {},
   acquireFeed: async () => {},
   getOrDefault: () => emptyFeed,
+  refreshDependent: () => {},
 };
 
 export const FeedManager = createContext(providerlessContext);
@@ -248,12 +250,31 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  function refreshDependent(feedId: string) {
+    console.log("Refeshing", feedId);
+
+    setFeeds_(
+      produce((draft) => {
+        // Not hook so throw out
+        if (!draft[feedId].isDependent) return;
+
+        // No hook feed
+        if (!draft[draft[feedId].hookFeedId]) return;
+
+        draft[feedId].data = draft[draft[feedId].hookFeedId].data.filter(
+          draft[feedId].hookCondition,
+        );
+      }),
+    );
+  }
+
   return (
     <FeedManager
       value={{
         feeds: feeds_,
         acquireFeed: acquireFeed,
         getOrDefault: getOrDefault,
+        refreshDependent: refreshDependent,
       }}
     >
       {preConditionFailure && (
