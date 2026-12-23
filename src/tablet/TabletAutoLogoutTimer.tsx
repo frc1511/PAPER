@@ -1,9 +1,7 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cnw } from "../lib/tailwindUtil";
-import { TabletContext } from "./TabletContext";
 
 export default function TabletAutoLogoutTimer() {
-  const _tabletContext = useContext(TabletContext);
   const [lastInteraction, setLastInteraction] = useState<Date>(new Date());
 
   const targetTime = (lastInteraction ?? new Date()).getTime() + 60 * 1000 - 1;
