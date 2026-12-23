@@ -33,7 +33,8 @@ export default function AdminCoordinationSubteam() {
       subteamPrefixesWhereSubordinatesAreAllowed(
         auth.claims?.subteams as number[],
       )
-    )
+    ) &&
+    !auth.claims?.feedAllow
   ) {
     shouldFail = true;
   }
