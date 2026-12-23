@@ -19,7 +19,7 @@ export default function Home() {
         <div className="text-xs text-gray-500 flex flex-col md:flex-row gap-3 justify-end">
           <p className="flex items-center gap-0.5">
             <MdCopyright />
-            FRC 1511 - Rolling Thunder
+            SGOTI2 & FRC 1511 - Rolling Thunder
           </p>
         </div>
       </div>

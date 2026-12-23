@@ -18,7 +18,6 @@ export default function TabletLogin() {
     if (!SINNCT_Data) return setProblems("No account found");
     tabletState.setSID(Number(SINNCT_Data[0]));
     tabletState.setUsername(SINNCT_Data[1]);
-    tabletState.setLastInteraction(new Date());
     navigate("/tablet/home");
   }
 

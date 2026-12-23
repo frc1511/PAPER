@@ -1,4 +1,4 @@
-import type { FirestoreError } from "firebase/firestore";
+import { FirestoreError } from "firebase/firestore";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import { TaskStatus } from "../../lib/networking/types";
@@ -34,8 +34,10 @@ export default function TabletClaim() {
         setProblems(
           "That part number does not exist for the selected manufacturer",
         );
+      } else if (e instanceof FirestoreError) {
+        setProblems(e.code);
       } else {
-        setProblems((e as FirestoreError).code);
+        setProblems(String(e));
       }
       setLoading(false);
       return;

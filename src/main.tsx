@@ -49,8 +49,7 @@ const updateSW = registerSW({
 // AI Disclosure: RouteScopedBoundary component is AI generated
 function RouteScopedBoundary({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
-  // The key remounts the boundary on navigation, clearing a previous error.
-  return <ErrorBoundary key={pathname}>{children}</ErrorBoundary>;
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 // biome-ignore lint/style/noNonNullAssertion: index.html defines root, it will always be found
