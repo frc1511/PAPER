@@ -8,6 +8,7 @@ import { AuthContext } from "./AuthWrapper";
 import DeviceQR from "./DeviceQR";
 import { fingerprint } from "./Fingerprinting";
 import Logout from "./Logout";
+import RefreshStatusButton from "./RefreshStatusButton";
 
 export default function Account() {
   const auth = useContext(AuthContext);
@@ -55,11 +56,8 @@ export default function Account() {
         </div>
       </div>
       <div className="mt-6 flex flex-col gap-3">
-        <p>
-          I can't be bothered to make 3 different pages for a proper login flow,
-          you figure it out
-        </p>
         <Logout />
+        <RefreshStatusButton />
         <div className="inline-flex">
           <Link
             to="/USD_Patcher"

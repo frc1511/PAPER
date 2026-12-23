@@ -1,12 +1,8 @@
-import { Button } from "@firebase-oss/ui-react";
-import { useContext, useState } from "react";
-import { useNavigate } from "react-router";
-import { AuthContext } from "./AuthWrapper";
+import { useState } from "react";
+import RefreshStatusButton from "./RefreshStatusButton";
 
 export default function AwaitingVerification() {
-  const auth = useContext(AuthContext);
-  const navigate = useNavigate();
-  const [working, setWorking] = useState(false);
+  const [_working, _setWorking] = useState(false);
 
   return (
     <div className="flex-1 p-5 w-full h-full">
@@ -16,25 +12,7 @@ export default function AwaitingVerification() {
             Awaiting Verification
           </h2>
           <div className="inline-flex">
-            <Button
-              onClick={async () => {
-                setWorking(true);
-                await new Promise((r) => setTimeout(r, 5000)); // Anti-spam
-                if (auth.user) {
-                  const token = await auth.user.getIdTokenResult(true);
-                  if (token.claims.verified) {
-                    await auth.forceDataReload();
-                    navigate("/account");
-                  }
-                  auth.setClaims(token.claims);
-                }
-                setWorking(false);
-              }}
-              className="w-fit"
-              disabled={working}
-            >
-              {working ? "Working" : "Refresh Status"}
-            </Button>
+            <RefreshStatusButton />
           </div>
           <small className="text-gray-500 mt-1">
             A PAPER administrator will approve your account manually. Contact
