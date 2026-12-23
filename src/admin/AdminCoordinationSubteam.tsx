@@ -13,6 +13,7 @@ import {
   subteamPrefixesWhereSubordinatesAreAllowed,
   subteamStringIndexDoesntExist,
 } from "../lib/util";
+import Error423 from "../liveFeed/Error423";
 import AdminCoordinationFeed from "./AdminCoordinationFeed";
 import PAWS from "./PAWS/PAWS";
 
@@ -88,6 +89,9 @@ export default function AdminCoordinationSubteam() {
   }, [feedManager.refreshDependent, subteamIdStr, auth.claims]);
 
   if (shouldFail) return;
+  if (!auth.cachePersistenceAccessible) {
+    return <Error423 />;
+  }
 
   const subteamId = Number(subteamIdStr);
 

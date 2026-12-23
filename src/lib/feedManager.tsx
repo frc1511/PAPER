@@ -256,7 +256,7 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     setFeeds_(
       produce((draft) => {
         // Not hook so throw out
-        if (!draft[feedId].isDependent) return;
+        if (!draft[feedId]?.isDependent) return;
 
         // No hook feed
         if (!draft[draft[feedId].hookFeedId]) return;
