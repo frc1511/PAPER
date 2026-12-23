@@ -110,7 +110,7 @@ function ErrorScreen({ details }: { details: Details }) {
 }
 
 class RenderBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; resetKey?: string },
   { error: unknown; componentStack?: string; hasError: boolean }
 > {
   state = {
@@ -128,6 +128,20 @@ class RenderBoundary extends Component<
     this.setState({ componentStack: info.componentStack ?? undefined });
   }
 
+  componentDidUpdate(
+    prevProps: { resetKey?: string },
+    prevState: { hasError: boolean },
+  ) {
+    // Checking prevState avoids immediately clearing an error thrown by the page just navigated to
+    if (prevState.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({
+        error: null,
+        componentStack: undefined,
+        hasError: false,
+      });
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       return (
@@ -140,8 +154,21 @@ class RenderBoundary extends Component<
   }
 }
 
-export default function ErrorBoundary({ children }: { children: ReactNode }) {
+export default function ErrorBoundary({
+  children,
+  resetKey,
+}: {
+  children: ReactNode;
+  resetKey?: string;
+}) {
   const [asyncError, setAsyncError] = useState<unknown>(null);
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+
+  // Adjusting state during render avoids showing the old error for a frame on the new route
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
+    setAsyncError(null);
+  }
 
   useEffect(() => {
     const onRejection = (e: PromiseRejectionEvent) =>
@@ -158,5 +185,5 @@ export default function ErrorBoundary({ children }: { children: ReactNode }) {
   if (asyncError) {
     return <ErrorScreen details={toDetails(asyncError)} />;
   }
-  return <RenderBoundary>{children}</RenderBoundary>;
+  return <RenderBoundary resetKey={resetKey}>{children}</RenderBoundary>;
 }

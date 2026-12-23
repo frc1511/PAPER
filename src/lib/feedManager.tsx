@@ -151,10 +151,10 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
     }
 
     const data = (await GetCachedFeed(visual.collectionRef)).filter((v) => !!v);
-    console.log("Master fetched feeds");
 
     setFeeds_(
       produce((draft) => {
+        if (draft[feedId].available) return;
         draft[feedId].data = data;
         draft[feedId].available = true;
         draft[feedId].isAcquiring = false;
@@ -182,8 +182,6 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
             }
           });
 
-          console.log("Hooks:", draft[feedId].hooks.length);
-
           draft[feedId].hooks.forEach((hookId) => {
             if (!draft[hookId].isDependent) return;
             draft[hookId].data = draft[feedId].data.filter(
@@ -197,6 +195,8 @@ export function FeedManagerProvider({ children }: { children: ReactNode }) {
             .map((value) => value.raw.lastUpdated)
             .sort();
           draft[feedId].docsFromCache = sortedUpdateTimes.length;
+
+          console.log("Master is posting subscribe");
 
           draft[feedId].unsubscribe = subscribe(
             query(
