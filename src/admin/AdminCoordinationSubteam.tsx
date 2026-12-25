@@ -29,12 +29,9 @@ export default function AdminCoordinationSubteam() {
   if (subteamStringIndexDoesntExist(subteamIdStr)) {
     shouldFail = true;
   } else if (
-    !(
-      Number(subteamIdStr) in
-      subteamPrefixesWhereSubordinatesAreAllowed(
-        auth.claims?.subteams as number[],
-      )
-    ) &&
+    !subteamPrefixesWhereSubordinatesAreAllowed(
+      auth.claims?.subteams as number[],
+    ).includes(Number(subteamIdStr)) &&
     !auth.claims?.feedAllow
   ) {
     shouldFail = true;
